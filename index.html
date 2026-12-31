@@ -388,14 +388,76 @@
     .hero-box.next-mode .hero-tax-fill {
       background: #2563eb;
     }
-    .hero-sub {
-      font-size: 0.74rem;
-      line-height: 1.4;
-      opacity: 0.92;
+    .hero-breakdown {
       position: relative;
       z-index: 1;
-      white-space: normal;
-      overflow-wrap: anywhere;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.55);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .hero-box.next-mode .hero-breakdown {
+      border-color: rgba(59, 130, 246, 0.25);
+    }
+    .hero-bd-item {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-width: 0;
+    }
+    .hero-bd-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      opacity: 0.8;
+      white-space: nowrap;
+    }
+    .hero-bd-val {
+      font-size: 0.82rem;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .hero-advice-btn {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(245, 158, 11, 0.55);
+      background: #fffbeb;
+      color: #92400e;
+      font-size: 0.74rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(245, 158, 11, 0.14);
+    }
+    .hero-advice-btn:hover { background: #fef3c7; }
+    .bracket-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 0.8rem;
+    }
+    .bracket-table th, .bracket-table td {
+      padding: 6px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    .bracket-table th.num, .bracket-table td.num { text-align: right; }
+    .bracket-table tr.is-current {
+      background: #ecfdf5;
+      font-weight: 800;
+      color: #065f46;
+    }
+    .bracket-table-title {
+      font-size: 0.84rem;
+      font-weight: 800;
+      margin: 14px 0 4px;
     }
 
     .discount-pill {
@@ -679,8 +741,13 @@
                 <div class="hero-label">年間見込み「今年の手残り」</div>
                 <div id="curHeroCash" class="hero-amount">0 円</div>
               </div>
+              <button type="button" class="hero-advice-btn" data-open-advice>🧭 アドバイス</button>
             </div>
-            <div id="curHeroSub" class="hero-sub">見込み売上 − 経費 − 今年払う税・国保・年金</div>
+            <div class="hero-breakdown">
+              <div class="hero-bd-item"><span class="hero-bd-label">見込み売上</span><span id="curBdSales" class="hero-bd-val">0 円</span></div>
+              <div class="hero-bd-item"><span class="hero-bd-label">− 経費</span><span id="curBdExpense" class="hero-bd-val">0 円</span></div>
+              <div class="hero-bd-item"><span class="hero-bd-label">− 税・国保・年金</span><span id="curBdTax" class="hero-bd-val">0 円</span></div>
+            </div>
             <div class="hero-tax-box">
               <div class="hero-tax-head">
                 <span id="curTaxRate" class="hero-tax-rate">所得税率 5%</span>
@@ -691,11 +758,6 @@
               </div>
               <div class="hero-tax-track"><div id="curTaxFill" class="hero-tax-fill" style="width:0%"></div></div>
             </div>
-          </div>
-
-          <div class="advice-card">
-            <div id="curAdviceTitle" class="advice-title">🧭 今のあなたへのアドバイス</div>
-            <p id="curAdviceText" class="advice-text">売上と経費を入力すると、節税のために無理な経費を使うべきかどうかの目安が表示されます。</p>
           </div>
 
           <div class="card">
@@ -757,8 +819,13 @@
                 <div class="hero-label">年間見込み「来年の手残り」</div>
                 <div id="nextHeroCash" class="hero-amount">0 円</div>
               </div>
+              <button type="button" class="hero-advice-btn" data-open-advice>🧭 アドバイス</button>
             </div>
-            <div id="nextHeroSub" class="hero-sub">見込み売上 − 経費 − 翌年の税・国保・年金</div>
+            <div class="hero-breakdown">
+              <div class="hero-bd-item"><span class="hero-bd-label">見込み売上</span><span id="nextBdSales" class="hero-bd-val">0 円</span></div>
+              <div class="hero-bd-item"><span class="hero-bd-label">− 経費</span><span id="nextBdExpense" class="hero-bd-val">0 円</span></div>
+              <div class="hero-bd-item"><span class="hero-bd-label">− 翌年税・国保・年金</span><span id="nextBdTax" class="hero-bd-val">0 円</span></div>
+            </div>
             <div class="hero-tax-box">
               <div class="hero-tax-head">
                 <span id="nextTaxRate" class="hero-tax-rate">所得税率 5%</span>
@@ -769,11 +836,6 @@
               </div>
               <div class="hero-tax-track"><div id="nextTaxFill" class="hero-tax-fill" style="width:0%"></div></div>
             </div>
-          </div>
-
-          <div class="advice-card">
-            <div id="nextAdviceTitle" class="advice-title">🧭 今のあなたへのアドバイス</div>
-            <p id="nextAdviceText" class="advice-text">売上と経費を入力すると、節税のために無理な経費を使うべきかどうかの目安が表示されます。</p>
           </div>
 
           <div class="card">
@@ -861,9 +923,39 @@
             <div id="pensionHelp" class="help">年額換算：210,000 円</div>
           </div>
           <div class="field">
-            <label for="deductionTotal">控除の合計見込み（所得税計算用・円）</label>
-            <input id="deductionTotal" type="number" min="0" step="10000" placeholder="0" value="1130000" />
-            <div class="help">基礎控除48万＋青色65万＝113万円目安</div>
+            <label for="filingType">申告区分（青色 / 白色）</label>
+            <select id="filingType" style="width:100%;padding:9px 10px;border-radius:9px;border:1px solid var(--border);background:var(--input-bg);color:var(--text);font-size:0.92rem;">
+              <option value="blue65">青色申告（65万円控除）</option>
+              <option value="blue55">青色申告（55万円控除）</option>
+              <option value="blue10">青色申告（10万円控除）</option>
+              <option value="white">白色申告（0円）</option>
+            </select>
+            <div class="help">青色/白色で課税所得の壁の位置が変わります</div>
+          </div>
+          <div class="field">
+            <label for="basicDeduction">基礎控除（円）</label>
+            <input id="basicDeduction" type="number" min="0" step="10000" placeholder="0" value="480000" />
+            <div class="help">通常は48万円目安</div>
+          </div>
+          <div class="field">
+            <label for="idecoDeduction">iDeCo・小規模企業共済（年額・円）</label>
+            <input id="idecoDeduction" type="number" min="0" step="10000" placeholder="0" value="0" />
+            <div class="help">掛金の全額が所得控除になります</div>
+          </div>
+          <div class="field">
+            <label for="dependentDeduction">扶養・配偶者控除（年額・円）</label>
+            <input id="dependentDeduction" type="number" min="0" step="10000" placeholder="0" value="0" />
+            <div class="help">対象の方がいる場合に入力</div>
+          </div>
+          <div class="field">
+            <label for="otherDeduction">その他控除（生命保険・医療費など・円）</label>
+            <input id="otherDeduction" type="number" min="0" step="10000" placeholder="0" value="0" />
+            <div class="help">社会保険料以外の控除見込み</div>
+          </div>
+          <div class="field">
+            <label>控除の合計（自動計算）</label>
+            <div id="deductionTotalDisplay" style="padding:9px 10px;border-radius:9px;border:1px solid var(--border);background:#eff6ff;color:#1e3a8a;font-weight:800;text-align:right;font-size:0.95rem;">1,130,000 円</div>
+            <div class="help">上の各項目の合計を税金計算に使用します</div>
           </div>
           <div class="field">
             <label for="expectedMonthlySales">未入力月の売上見込み（円/月）</label>
@@ -948,14 +1040,49 @@
           また、経費を使うと税金は減りますが、出ていく現金の方が大きいため、<strong>「どうせ仕事に必要なもの」</strong>に使うのが基本です。
         </p>
       </div>
+      <div class="bracket-table-title">📊 所得税率の壁（課税所得ベース・目安）</div>
+      <table class="bracket-table" id="taxBracketTable">
+        <thead>
+          <tr>
+            <th>課税所得の目安</th>
+            <th class="num">税率</th>
+            <th class="num">控除額</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr data-max="1949000"><td>195万円未満</td><td class="num">5%</td><td class="num">0円</td></tr>
+          <tr data-max="3299000"><td>195万〜330万円未満</td><td class="num">10%</td><td class="num">97,500円</td></tr>
+          <tr data-max="6949000"><td>330万〜695万円未満</td><td class="num">20%</td><td class="num">427,500円</td></tr>
+          <tr data-max="8999000"><td>695万〜900万円未満</td><td class="num">23%</td><td class="num">636,000円</td></tr>
+          <tr data-max="17999000"><td>900万〜1,800万円未満</td><td class="num">33%</td><td class="num">1,536,000円</td></tr>
+          <tr data-max="39999000"><td>1,800万〜4,000万円未満</td><td class="num">40%</td><td class="num">2,796,000円</td></tr>
+          <tr data-max="9999999999"><td>4,000万円以上</td><td class="num">45%</td><td class="num">4,796,000円</td></tr>
+        </tbody>
+      </table>
       <div class="modal-actions">
         <button id="doneSuperNoteBtn" type="button" class="primary">とじる</button>
       </div>
     </div>
   </div>
 
+  <!-- モーダル4：アドバイス -->
+  <div id="adviceModal" class="modal-backdrop">
+    <div class="modal" style="max-width: 480px;">
+      <div class="modal-header">
+        <h2 id="modalAdviceTitle">🧭 今のあなたへのアドバイス</h2>
+        <button id="closeAdviceBtn" type="button">✕</button>
+      </div>
+      <div class="advice-card" style="margin-bottom:0;">
+        <p id="modalAdviceText" class="advice-text">売上と経費を入力すると、節税のために無理な経費を使うべきかどうかの目安が表示されます。</p>
+      </div>
+      <div class="modal-actions">
+        <button id="doneAdviceBtn" type="button" class="primary">とじる</button>
+      </div>
+    </div>
+  </div>
+
   <script>
-    const STORAGE_KEY = "cashflow_swipe_v25";
+    const STORAGE_KEY = "cashflow_swipe_v26";
     const TAX_BRACKETS = [
       { max: 1949000, rate: 0.05, deduction: 0 },
       { max: 3299000, rate: 0.10, deduction: 97500 },
@@ -972,6 +1099,11 @@
         fixedResidentTaxYear: 0,
         fixedHealthInsYear: 0,
         nationalPensionMonthly: 17500,
+        filingType: "blue65",
+        basicDeduction: 480000,
+        idecoDeduction: 0,
+        dependentDeduction: 0,
+        otherDeduction: 0,
         deductionTotal: 1130000,
         expectedMonthlySales: 0,
         nextSalesGrowth: 0,
@@ -1003,6 +1135,26 @@
 
     function fmt(n) {
       return Math.round(n).toLocaleString("ja-JP") + " 円";
+    }
+
+    function getFilingDeduction(type) {
+      if (type === "blue65") return 650000;
+      if (type === "blue55") return 550000;
+      if (type === "blue10") return 100000;
+      return 0;
+    }
+
+    function recalcDeductionTotal() {
+      const total =
+        getFilingDeduction(state.filingType) +
+        Math.max(0, Number(state.basicDeduction) || 0) +
+        Math.max(0, Number(state.idecoDeduction) || 0) +
+        Math.max(0, Number(state.dependentDeduction) || 0) +
+        Math.max(0, Number(state.otherDeduction) || 0);
+      state.deductionTotal = total;
+      const el = document.getElementById("deductionTotalDisplay");
+      if (el) el.textContent = fmt(total);
+      return total;
     }
 
     function calcIncomeTax(taxable) {
@@ -1114,7 +1266,12 @@
       document.getElementById("fixedResidentTaxYear").value = state.fixedResidentTaxYear;
       document.getElementById("fixedHealthInsYear").value = state.fixedHealthInsYear;
       document.getElementById("nationalPensionMonthly").value = state.nationalPensionMonthly;
-      document.getElementById("deductionTotal").value = state.deductionTotal;
+      document.getElementById("filingType").value = state.filingType;
+      document.getElementById("basicDeduction").value = state.basicDeduction;
+      document.getElementById("idecoDeduction").value = state.idecoDeduction;
+      document.getElementById("dependentDeduction").value = state.dependentDeduction;
+      document.getElementById("otherDeduction").value = state.otherDeduction;
+      recalcDeductionTotal();
       document.getElementById("expectedMonthlySales").value = state.expectedMonthlySales;
       document.getElementById("nextSalesGrowth").value = state.nextSalesGrowth;
       document.getElementById("nextExpenseRatio").value = state.nextExpenseRatio;
@@ -1212,6 +1369,7 @@
 
     function updateAll() {
       syncFlipUI();
+      recalcDeductionTotal();
 
       const pension = Math.max(0, Number(state.nationalPensionMonthly) || 0) * 12;
       document.getElementById("pensionHelp").textContent = `年額換算：${fmt(pension)}`;
@@ -1224,8 +1382,9 @@
       // 表面：今年
       const cur = computeCurrent();
       document.getElementById("curHeroCash").textContent = fmt(cur.netCash);
-      document.getElementById("curHeroSub").textContent =
-        `売上 ${fmt(cur.sales)} − 経費 ${fmt(cur.expense)} − 税等 ${fmt(cur.incomeTax + cur.resident + cur.health + cur.pension)}`;
+      document.getElementById("curBdSales").textContent = fmt(cur.sales);
+      document.getElementById("curBdExpense").textContent = fmt(cur.expense);
+      document.getElementById("curBdTax").textContent = fmt(cur.incomeTax + cur.resident + cur.health + cur.pension);
       const curExpSim = cur.expense + curSimAddExpense;
       const curTaxableSim = Math.max(0, cur.sales - curExpSim - state.deductionTotal);
       const curIncomeTaxSim = calcIncomeTax(curTaxableSim);
@@ -1245,8 +1404,9 @@
       const nextDiff = nextSim.netCash - nextBase.netCash;
 
       document.getElementById("nextHeroCash").textContent = fmt(nextSim.netCash);
-      document.getElementById("nextHeroSub").textContent =
-        `売上 ${fmt(nextSim.sales)} − 経費 ${fmt(nextSim.expense)} − 翌年税等 ${fmt(nextSim.incomeTax + nextSim.resident + nextSim.health + nextSim.pension)}`;
+      document.getElementById("nextBdSales").textContent = fmt(nextSim.sales);
+      document.getElementById("nextBdExpense").textContent = fmt(nextSim.expense);
+      document.getElementById("nextBdTax").textContent = fmt(nextSim.incomeTax + nextSim.resident + nextSim.health + nextSim.pension);
       setBar("next", nextSim);
       const nextTaxableSim = Math.max(0, nextSim.sales - nextSim.expense - state.deductionTotal);
       updateTaxBracketUI("next", nextTaxableSim);
@@ -1284,10 +1444,17 @@
         advTitle = `🧭 アドバイス：いま経費を使うと翌年反映で「実質 ${discountPct}% OFF」感覚`;
         advText = `${partialNote} 今年中に10万円の経費を使うと、翌年分を含めて税金・国保が約${fmt(probeSaved)}減りますが、手元現金は差し引き約${fmt(probeNetCost)}減ります。PC・機材・小規模企業共済など「どうせ必要なもの」だけ使うのが最も得です。`.trim();
       }
-      document.getElementById("curAdviceTitle").textContent = advTitle;
-      document.getElementById("curAdviceText").textContent = advText;
-      document.getElementById("nextAdviceTitle").textContent = advTitle;
-      document.getElementById("nextAdviceText").textContent = advText;
+      document.getElementById("modalAdviceTitle").textContent = advTitle;
+      document.getElementById("modalAdviceText").textContent = advText;
+      const activeTaxable = state.isFlipped ? nextTaxableSim : cur.taxable;
+      const flooredActive = Math.floor(Math.max(0, activeTaxable) / 1000) * 1000;
+      let matched = false;
+      document.querySelectorAll("#taxBracketTable tbody tr").forEach(tr => {
+        const maxVal = Number(tr.dataset.max);
+        const isCurrent = !matched && activeTaxable > 0 && flooredActive <= maxVal;
+        tr.classList.toggle("is-current", isCurrent);
+        if (isCurrent) matched = true;
+      });
     }
 
     // 切替ボタン・ドット
@@ -1376,6 +1543,13 @@
     const settingsModal = document.getElementById("settingsModal");
     const monthsModal = document.getElementById("monthsModal");
     const superNoteModal = document.getElementById("superNoteModal");
+    const adviceModal = document.getElementById("adviceModal");
+
+    document.querySelectorAll("[data-open-advice]").forEach(btn => {
+      btn.addEventListener("click", () => adviceModal.classList.add("open"));
+    });
+    document.getElementById("closeAdviceBtn").addEventListener("click", () => adviceModal.classList.remove("open"));
+    document.getElementById("doneAdviceBtn").addEventListener("click", () => adviceModal.classList.remove("open"));
 
     document.querySelectorAll("[data-open-super-note]").forEach(btn => {
       btn.addEventListener("click", () => superNoteModal.classList.add("open"));
@@ -1391,7 +1565,7 @@
     document.getElementById("closeMonthsBtn").addEventListener("click", () => monthsModal.classList.remove("open"));
     document.getElementById("doneMonthsBtn").addEventListener("click", () => monthsModal.classList.remove("open"));
 
-    [settingsModal, monthsModal, superNoteModal].forEach(backdrop => {
+    [settingsModal, monthsModal, superNoteModal, adviceModal].forEach(backdrop => {
       backdrop.addEventListener("click", e => {
         if (e.target === backdrop) backdrop.classList.remove("open");
       });
@@ -1406,7 +1580,7 @@
     });
 
     // 入力イベント＆0自動クリア
-    ["fixedResidentTaxYear", "fixedHealthInsYear", "nationalPensionMonthly", "deductionTotal", "expectedMonthlySales", "nextSalesGrowth", "nextExpenseRatio", "nextHealthRate"].forEach(id => {
+    ["fixedResidentTaxYear", "fixedHealthInsYear", "nationalPensionMonthly", "basicDeduction", "idecoDeduction", "dependentDeduction", "otherDeduction", "expectedMonthlySales", "nextSalesGrowth", "nextExpenseRatio", "nextHealthRate"].forEach(id => {
       const el = document.getElementById(id);
       bindZeroClear(el);
       el.addEventListener("input", e => {
@@ -1416,6 +1590,13 @@
         saveState();
         updateAll();
       });
+    });
+
+    document.getElementById("filingType").addEventListener("change", e => {
+      state.filingType = e.target.value;
+      recalcDeductionTotal();
+      saveState();
+      updateAll();
     });
 
     document.querySelectorAll("#curSimButtons .sim-btn").forEach(btn => {
