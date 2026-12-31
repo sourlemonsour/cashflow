@@ -168,6 +168,7 @@
     }
     .swipe-track {
       display: flex;
+      align-items: flex-start;
       width: 200%;
       transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
       will-change: transform;
@@ -177,6 +178,7 @@
     }
     .swipe-panel {
       width: 50%;
+      min-width: 0;
       flex-shrink: 0;
     }
     .swipe-hint {
@@ -578,8 +580,6 @@
           </div>
         </div>
 
-        </div>
-
         <!-- 2枚目：来年の着地見込み -->
         <div class="swipe-panel">
           <div class="hero-box next-mode">
@@ -771,7 +771,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "cashflow_swipe_v5";
+    const STORAGE_KEY = "cashflow_swipe_v6";
     const TAX_BRACKETS = [
       { max: 1949000, rate: 0.05, deduction: 0 },
       { max: 3299000, rate: 0.10, deduction: 97500 },
@@ -1067,42 +1067,70 @@
       updateAll();
     });
 
-    // 左右スワイプ操作
+    // 左右スワイプ操作（Pointer Events対応・縦スクロールと両立）
     const swipeViewport = document.getElementById("swipeViewport");
     const swipeTrack = document.getElementById("swipeTrack");
+    let dragStartY = 0;
+    let swipeAxis = null; // 'x' | 'y' | null
+    let activePointerId = null;
 
-    swipeViewport.addEventListener("touchstart", e => {
-      if (e.touches.length !== 1) return;
-      dragStartX = e.touches[0].clientX;
+    swipeViewport.addEventListener("pointerdown", e => {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      if (e.target.closest("button, input, .sim-buttons")) return;
+      dragStartX = e.clientX;
+      dragStartY = e.clientY;
       dragDeltaX = 0;
+      swipeAxis = null;
       isDragging = true;
-      swipeTrack.classList.add("dragging");
-    }, { passive: true });
+      activePointerId = e.pointerId;
+    });
 
-    swipeViewport.addEventListener("touchmove", e => {
-      if (!isDragging || e.touches.length !== 1) return;
-      dragDeltaX = e.touches[0].clientX - dragStartX;
-      // 端でのゴム感（少しだけ抑える）
+    swipeViewport.addEventListener("pointermove", e => {
+      if (!isDragging || e.pointerId !== activePointerId) return;
+      const dx = e.clientX - dragStartX;
+      const dy = e.clientY - dragStartY;
+
+      if (swipeAxis === null) {
+        if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+        swipeAxis = Math.abs(dx) > Math.abs(dy) * 1.2 ? "x" : "y";
+        if (swipeAxis === "x") {
+          swipeTrack.classList.add("dragging");
+          try { swipeViewport.setPointerCapture(e.pointerId); } catch {}
+        }
+      }
+
+      if (swipeAxis !== "x") return;
+      dragDeltaX = dx;
       if ((!state.isFlipped && dragDeltaX > 0) || (state.isFlipped && dragDeltaX < 0)) {
         dragDeltaX *= 0.3;
       }
       applyTrackOffset(dragDeltaX);
-    }, { passive: true });
-
-    swipeViewport.addEventListener("touchend", () => {
-      if (!isDragging) return;
-      isDragging = false;
-      swipeTrack.classList.remove("dragging");
-      const threshold = 60;
-      if (dragDeltaX < -threshold && !state.isFlipped) {
-        state.isFlipped = true;
-        saveState();
-      } else if (dragDeltaX > threshold && state.isFlipped) {
-        state.isFlipped = false;
-        saveState();
-      }
-      updateAll();
     });
+
+    function finishSwipe(e) {
+      if (!isDragging) return;
+      if (e && e.pointerId !== undefined && e.pointerId !== activePointerId) return;
+      const wasX = swipeAxis === "x";
+      isDragging = false;
+      activePointerId = null;
+      swipeTrack.classList.remove("dragging");
+      if (wasX) {
+        const threshold = 55;
+        if (dragDeltaX < -threshold && !state.isFlipped) {
+          state.isFlipped = true;
+          saveState();
+        } else if (dragDeltaX > threshold && state.isFlipped) {
+          state.isFlipped = false;
+          saveState();
+        }
+      }
+      swipeAxis = null;
+      dragDeltaX = 0;
+      updateAll();
+    }
+
+    swipeViewport.addEventListener("pointerup", finishSwipe);
+    swipeViewport.addEventListener("pointercancel", finishSwipe);
 
     // モーダル制御
     const settingsModal = document.getElementById("settingsModal");
