@@ -73,11 +73,6 @@
       display: inline-block;
       background: #facc15;
       border: 2px solid #eab308;
-      transition: background 0.35s ease, border-color 0.35s ease;
-    }
-    body.mode-next .brand-mark {
-      background: #3b82f6;
-      border-color: #1d4ed8;
     }
     .brand-text {
       display: inline-flex;
@@ -288,7 +283,11 @@
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      gap: 10px;
+      gap: 14px;
+    }
+    .hero-top > div:first-child {
+      min-width: 0;
+      flex: 1 1 auto;
     }
     .hero-pill {
       display: inline-block;
@@ -317,22 +316,29 @@
     }
 
     .discount-pill {
-      background: rgba(255, 255, 255, 0.88);
+      background: rgba(255, 255, 255, 0.92);
       color: #1e3a8a;
       border: 1px solid rgba(59, 130, 246, 0.45);
       border-radius: 12px;
-      padding: 7px 10px;
-      text-align: right;
+      padding: 9px 12px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      margin-top: 2px;
+      margin-left: 4px;
       flex-shrink: 0;
     }
-    .discount-pill-label { font-size: 0.64rem; font-weight: 700; opacity: 0.85; white-space: nowrap; }
-    .discount-pill-rate { font-size: 1.1rem; font-weight: 800; line-height: 1.2; white-space: nowrap; }
-    .discount-pill-sub { font-size: 0.64rem; opacity: 0.85; white-space: nowrap; }
+    .discount-pill-label { font-size: 0.66rem; font-weight: 700; opacity: 0.88; white-space: nowrap; line-height: 1.25; }
+    .discount-pill-rate { font-size: 1.12rem; font-weight: 800; line-height: 1.2; white-space: nowrap; }
+    .discount-pill-sub { font-size: 0.66rem; opacity: 0.88; white-space: nowrap; line-height: 1.25; }
 
     @media (max-width: 560px) {
-      .hero-amount { font-size: 1.7rem; }
-      .discount-pill { padding: 6px 8px; }
-      .discount-pill-rate { font-size: 0.95rem; }
+      .hero-amount { font-size: 1.65rem; }
+      .discount-pill { padding: 8px 10px; margin-left: 2px; }
+      .discount-pill-rate { font-size: 0.98rem; }
     }
 
     /* アドバイス＆超大事な補足 */
@@ -818,7 +824,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "cashflow_swipe_v20";
+    const STORAGE_KEY = "cashflow_swipe_v21";
     const TAX_BRACKETS = [
       { max: 1949000, rate: 0.05, deduction: 0 },
       { max: 3299000, rate: 0.10, deduction: 97500 },
