@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <title>手残りタイムラグ予報｜今年vs来年</title>
+  <title>手残り予測 アプリ｜今年vs来年</title>
   <style>
     :root {
       --bg: #f4f6f9;
@@ -59,53 +59,47 @@
       gap: 10px;
       margin-bottom: 14px;
     }
-    .brand-logo {
+    .brand {
       display: inline-flex;
       align-items: center;
-      gap: 9px;
+      gap: 10px;
       user-select: none;
     }
     .brand-mark {
-      width: 36px;
-      height: 36px;
-      border-radius: 11px;
-      background: linear-gradient(135deg, #10b981 0%, #2563eb 100%);
-      color: #fff;
-      font-weight: 900;
-      font-size: 1.25rem;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.22);
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
       flex-shrink: 0;
+      display: inline-block;
+      background: #facc15;
+      border: 2px solid #eab308;
+      transition: background 0.35s ease, border-color 0.35s ease;
+    }
+    body.mode-next .brand-mark {
+      background: #3b82f6;
+      border-color: #1d4ed8;
     }
     .brand-text {
       display: inline-flex;
       align-items: baseline;
-      gap: 4px;
-      line-height: 1;
+      gap: 6px;
+      line-height: 1.1;
     }
-    .brand-main {
-      font-size: 1.28rem;
-      font-weight: 900;
-      letter-spacing: -0.04em;
+    .brand-title {
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
       color: #0f172a;
     }
-    .brand-accent {
-      background: linear-gradient(90deg, #059669, #2563eb);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-    }
-    .brand-sub {
-      font-size: 0.76rem;
-      font-weight: 800;
-      padding: 3px 7px;
+    .brand-tag {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #475569;
+      background: rgba(255, 255, 255, 0.75);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      padding: 2px 7px;
       border-radius: 6px;
-      background: #0f172a;
-      color: #fff;
-      letter-spacing: 0.04em;
-      transform: translateY(-2px);
+      transform: translateY(-1px);
     }
     .header-actions {
       display: flex;
@@ -555,12 +549,12 @@
 <body>
   <div class="container">
     <header>
-      <div class="brand-logo" aria-label="手残りタイムラグ予報">
-        <span class="brand-mark" aria-hidden="true">¥</span>
-        <span class="brand-text">
-          <span class="brand-main">手残り<span class="brand-accent">タイムラグ</span></span>
-          <span class="brand-sub">予報</span>
-        </span>
+      <div class="brand" aria-label="手残り予測 アプリ">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <div class="brand-text">
+          <span class="brand-title">手残り予測</span>
+          <span class="brand-tag">アプリ</span>
+        </div>
       </div>
       <div class="header-actions">
         <button id="openMonthsBtn" type="button" class="icon-btn" title="毎月の売上・経費" aria-label="毎月の売上・経費">🗓️</button>
@@ -824,7 +818,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "cashflow_swipe_v7";
+    const STORAGE_KEY = "cashflow_swipe_v20";
     const TAX_BRACKETS = [
       { max: 1949000, rate: 0.05, deduction: 0 },
       { max: 3299000, rate: 0.10, deduction: 97500 },
@@ -1084,8 +1078,11 @@
       document.getElementById("simCashDiff").textContent = nextDiff === 0 ? "0 円" : (nextDiff > 0 ? `+${fmt(nextDiff)}` : `−${fmt(Math.abs(nextDiff))}`);
       document.getElementById("simAfterCash").textContent = fmt(nextSim.netCash);
 
-      document.getElementById("monthsSummaryText").textContent =
-        `売上 ${cur.totalSalesActual.toLocaleString("ja-JP")}円 / 経費 ${cur.expense.toLocaleString("ja-JP")}円`;
+      const monthsSummaryEl = document.getElementById("monthsSummaryText");
+      if (monthsSummaryEl) {
+        monthsSummaryEl.textContent =
+          `売上 ${cur.totalSalesActual.toLocaleString("ja-JP")}円 / 経費 ${cur.expense.toLocaleString("ja-JP")}円`;
+      }
 
       // アドバイス（表・裏ともに同じ内容を表示・未入力や一部入力だけでも即アドバイス）
       const filledMonthsCount = state.months.filter(m => m.sales > 0).length;
