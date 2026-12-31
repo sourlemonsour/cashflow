@@ -391,16 +391,16 @@
     .hero-breakdown {
       position: relative;
       z-index: 1;
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      display: flex;
+      flex-direction: column;
       gap: 6px;
-      background: rgba(255, 255, 255, 0.55);
-      border: 1px solid rgba(16, 185, 129, 0.25);
+      background: rgba(255, 255, 255, 0.62);
+      border: 1px solid rgba(16, 185, 129, 0.28);
       border-radius: 10px;
-      padding: 8px 10px;
+      padding: 10px 12px;
     }
     .hero-box.next-mode .hero-breakdown {
-      border-color: rgba(59, 130, 246, 0.25);
+      border-color: rgba(59, 130, 246, 0.28);
     }
     .hero-bd-item {
       display: flex;
@@ -409,14 +409,20 @@
       min-width: 0;
     }
     .hero-bd-label {
-      font-size: 0.68rem;
+      font-size: 0.72rem;
       font-weight: 700;
-      opacity: 0.8;
+      opacity: 0.86;
       white-space: nowrap;
     }
+    .hero-bd-label::before {
+      content: "▪️";
+      margin-right: 4px;
+      font-size: 0.68rem;
+    }
     .hero-bd-val {
-      font-size: 0.82rem;
+      font-size: 0.92rem;
       font-weight: 800;
+      padding-left: 14px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -745,8 +751,8 @@
             </div>
             <div class="hero-breakdown">
               <div class="hero-bd-item"><span class="hero-bd-label">見込み売上</span><span id="curBdSales" class="hero-bd-val">0 円</span></div>
-              <div class="hero-bd-item"><span class="hero-bd-label">− 経費</span><span id="curBdExpense" class="hero-bd-val">0 円</span></div>
-              <div class="hero-bd-item"><span class="hero-bd-label">− 税・国保・年金</span><span id="curBdTax" class="hero-bd-val">0 円</span></div>
+              <div class="hero-bd-item"><span class="hero-bd-label">経費</span><span id="curBdExpense" class="hero-bd-val">0 円</span></div>
+              <div class="hero-bd-item"><span class="hero-bd-label">今年払う税等</span><span id="curBdTax" class="hero-bd-val">0 円</span></div>
             </div>
             <div class="hero-tax-box">
               <div class="hero-tax-head">
@@ -823,8 +829,8 @@
             </div>
             <div class="hero-breakdown">
               <div class="hero-bd-item"><span class="hero-bd-label">見込み売上</span><span id="nextBdSales" class="hero-bd-val">0 円</span></div>
-              <div class="hero-bd-item"><span class="hero-bd-label">− 経費</span><span id="nextBdExpense" class="hero-bd-val">0 円</span></div>
-              <div class="hero-bd-item"><span class="hero-bd-label">− 翌年税・国保・年金</span><span id="nextBdTax" class="hero-bd-val">0 円</span></div>
+              <div class="hero-bd-item"><span class="hero-bd-label">経費</span><span id="nextBdExpense" class="hero-bd-val">0 円</span></div>
+              <div class="hero-bd-item"><span class="hero-bd-label">翌年払う税等</span><span id="nextBdTax" class="hero-bd-val">0 円</span></div>
             </div>
             <div class="hero-tax-box">
               <div class="hero-tax-head">
@@ -1082,7 +1088,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "cashflow_swipe_v26";
+    const STORAGE_KEY = "cashflow_swipe_v27";
     const TAX_BRACKETS = [
       { max: 1949000, rate: 0.05, deduction: 0 },
       { max: 3299000, rate: 0.10, deduction: 97500 },
@@ -1394,8 +1400,17 @@
       document.getElementById("curSimTaxSaved").textContent = curSimAddExpense === 0 ? "0 円" : `−${fmt(curTaxSaved)}`;
       document.getElementById("curSimCashDiff").textContent = curCashDiff === 0 ? "0 円" : (curCashDiff > 0 ? `+${fmt(curCashDiff)}` : `−${fmt(Math.abs(curCashDiff))}`);
       document.getElementById("curSimAfterCash").textContent = fmt(curNetCashSim);
-      setBar("cur", cur);
-      updateTaxBracketUI("cur", cur.taxable);
+      const curBarData = {
+        sales: cur.sales,
+        expense: curExpSim,
+        incomeTax: curIncomeTaxSim,
+        resident: cur.resident,
+        health: cur.health,
+        pension: cur.pension,
+        netCash: curNetCashSim
+      };
+      setBar("cur", curBarData);
+      updateTaxBracketUI("cur", curTaxableSim);
 
       // 裏面：次年度
       const nextBase = computeNext(0);
