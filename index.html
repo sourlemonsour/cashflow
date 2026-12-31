@@ -345,11 +345,34 @@
     .hero-box.next-mode .hero-tax-rate {
       background: #2563eb;
     }
+    .hero-tax-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: auto;
+    }
     .hero-tax-next {
       font-size: 0.72rem;
       opacity: 0.92;
       white-space: nowrap;
     }
+    .tax-info-btn {
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      border-radius: 999px;
+      border: 1px solid rgba(245, 158, 11, 0.55);
+      background: #fffbeb;
+      color: #b45309;
+      font-size: 0.82rem;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .tax-info-btn:hover { background: #fef3c7; }
     .hero-tax-track {
       height: 7px;
       border-radius: 999px;
@@ -661,7 +684,10 @@
             <div class="hero-tax-box">
               <div class="hero-tax-head">
                 <span id="curTaxRate" class="hero-tax-rate">所得税率 5%</span>
-                <span id="curTaxNext" class="hero-tax-next">次の壁まで あと 0 円</span>
+                <div class="hero-tax-right">
+                  <span id="curTaxNext" class="hero-tax-next">次の壁まで あと 0 円</span>
+                  <button type="button" class="tax-info-btn" data-open-super-note title="超大事な補足" aria-label="超大事な補足">💡</button>
+                </div>
               </div>
               <div class="hero-tax-track"><div id="curTaxFill" class="hero-tax-fill" style="width:0%"></div></div>
             </div>
@@ -670,14 +696,6 @@
           <div class="advice-card">
             <div id="curAdviceTitle" class="advice-title">🧭 今のあなたへのアドバイス</div>
             <p id="curAdviceText" class="advice-text">売上と経費を入力すると、節税のために無理な経費を使うべきかどうかの目安が表示されます。</p>
-          </div>
-
-          <div class="super-note">
-            <div class="super-note-title">💡 超大事な補足</div>
-            <p>
-              税率の壁を超えても<strong>全額に高い税率がかかるわけではありません</strong>（超過累進課税）。
-              また、経費を使うと税金は減りますが、出ていく現金の方が大きいため、<strong>「どうせ仕事に必要なもの」</strong>に使うのが基本です。
-            </p>
           </div>
 
           <div class="card">
@@ -710,17 +728,15 @@
                 <div class="hero-label">年間見込み「来年の手残り」</div>
                 <div id="nextHeroCash" class="hero-amount">0 円</div>
               </div>
-              <div class="discount-pill">
-                <div class="discount-pill-label">いま経費を使うと（翌年反映）</div>
-                <div id="nextDiscountRate" class="discount-pill-rate">実質 0% OFF</div>
-                <div id="nextDiscountExample" class="discount-pill-sub">10万円 → 実質 10万円</div>
-              </div>
             </div>
             <div id="nextHeroSub" class="hero-sub">見込み売上 − 経費 − 翌年の税・国保・年金</div>
             <div class="hero-tax-box">
               <div class="hero-tax-head">
                 <span id="nextTaxRate" class="hero-tax-rate">所得税率 5%</span>
-                <span id="nextTaxNext" class="hero-tax-next">次の壁まで あと 0 円</span>
+                <div class="hero-tax-right">
+                  <span id="nextTaxNext" class="hero-tax-next">次の壁まで あと 0 円</span>
+                  <button type="button" class="tax-info-btn" data-open-super-note title="超大事な補足" aria-label="超大事な補足">💡</button>
+                </div>
               </div>
               <div class="hero-tax-track"><div id="nextTaxFill" class="hero-tax-fill" style="width:0%"></div></div>
             </div>
@@ -729,14 +745,6 @@
           <div class="advice-card">
             <div id="nextAdviceTitle" class="advice-title">🧭 今のあなたへのアドバイス</div>
             <p id="nextAdviceText" class="advice-text">売上と経費を入力すると、節税のために無理な経費を使うべきかどうかの目安が表示されます。</p>
-          </div>
-
-          <div class="super-note">
-            <div class="super-note-title">💡 超大事な補足</div>
-            <p>
-              税率の壁を超えても<strong>全額に高い税率がかかるわけではありません</strong>（超過累進課税）。
-              また、経費を使うと税金は減りますが、出ていく現金の方が大きいため、<strong>「どうせ仕事に必要なもの」</strong>に使うのが基本です。
-            </p>
           </div>
 
           <div class="card">
@@ -898,8 +906,27 @@
     </div>
   </div>
 
+  <!-- モーダル3：超大事な補足 -->
+  <div id="superNoteModal" class="modal-backdrop">
+    <div class="modal" style="max-width: 480px;">
+      <div class="modal-header">
+        <h2>💡 超大事な補足</h2>
+        <button id="closeSuperNoteBtn" type="button">✕</button>
+      </div>
+      <div class="super-note" style="margin-bottom:0;">
+        <p>
+          税率の壁を超えても<strong>全額に高い税率がかかるわけではありません</strong>（超過累進課税）。
+          また、経費を使うと税金は減りますが、出ていく現金の方が大きいため、<strong>「どうせ仕事に必要なもの」</strong>に使うのが基本です。
+        </p>
+      </div>
+      <div class="modal-actions">
+        <button id="doneSuperNoteBtn" type="button" class="primary">とじる</button>
+      </div>
+    </div>
+  </div>
+
   <script>
-    const STORAGE_KEY = "cashflow_swipe_v23";
+    const STORAGE_KEY = "cashflow_swipe_v24";
     const TAX_BRACKETS = [
       { max: 1949000, rate: 0.05, deduction: 0 },
       { max: 3299000, rate: 0.10, deduction: 97500 },
@@ -1190,9 +1217,6 @@
       const probeSaved = cur.taxable > 0 ? Math.max(0, nextBase.taxTotal - probe.taxTotal) : 0;
       const discountPct = cur.taxable > 0 ? Math.min(60, Math.round((probeSaved / 100000) * 100)) : 0;
       const probeNetCost = Math.max(0, 100000 - probeSaved);
-      document.getElementById("nextDiscountRate").textContent = `実質 ${discountPct}% OFF`;
-      document.getElementById("nextDiscountExample").textContent =
-        cur.taxable > 0 ? `10万 → 実質 ${(probeNetCost / 10000).toFixed(1)}万` : "課税所得0円のため変動なし";
 
       document.getElementById("simTaxSaved").textContent = simAddExpense === 0 ? "0 円" : `−${fmt(nextSaved)}`;
       document.getElementById("simCashDiff").textContent = nextDiff === 0 ? "0 円" : (nextDiff > 0 ? `+${fmt(nextDiff)}` : `−${fmt(Math.abs(nextDiff))}`);
@@ -1312,6 +1336,13 @@
     // モーダル制御
     const settingsModal = document.getElementById("settingsModal");
     const monthsModal = document.getElementById("monthsModal");
+    const superNoteModal = document.getElementById("superNoteModal");
+
+    document.querySelectorAll("[data-open-super-note]").forEach(btn => {
+      btn.addEventListener("click", () => superNoteModal.classList.add("open"));
+    });
+    document.getElementById("closeSuperNoteBtn").addEventListener("click", () => superNoteModal.classList.remove("open"));
+    document.getElementById("doneSuperNoteBtn").addEventListener("click", () => superNoteModal.classList.remove("open"));
 
     document.getElementById("openSettingsBtn").addEventListener("click", () => settingsModal.classList.add("open"));
     document.getElementById("closeSettingsBtn").addEventListener("click", () => settingsModal.classList.remove("open"));
@@ -1321,7 +1352,7 @@
     document.getElementById("closeMonthsBtn").addEventListener("click", () => monthsModal.classList.remove("open"));
     document.getElementById("doneMonthsBtn").addEventListener("click", () => monthsModal.classList.remove("open"));
 
-    [settingsModal, monthsModal].forEach(backdrop => {
+    [settingsModal, monthsModal, superNoteModal].forEach(backdrop => {
       backdrop.addEventListener("click", e => {
         if (e.target === backdrop) backdrop.classList.remove("open");
       });
