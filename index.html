@@ -389,13 +389,13 @@
       background: #2563eb;
     }
     .hero-sub {
-      font-size: 0.78rem;
+      font-size: 0.74rem;
+      line-height: 1.4;
       opacity: 0.92;
       position: relative;
       z-index: 1;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      white-space: normal;
+      overflow-wrap: anywhere;
     }
 
     .discount-pill {
@@ -717,6 +717,35 @@
               <div class="legend-item"><span class="dot" style="background:var(--bar-pension)"></span><div><div class="sim-label">国民年金</div><strong id="curLegPension">0 円</strong></div></div>
             </div>
           </div>
+
+          <div class="card">
+            <h2>⚡ 今年中に追加経費を使うと「今の現金」はどう動く？</h2>
+            <div style="font-size:0.78rem;color:var(--muted);margin-bottom:10px;">
+              来年反映の節税効果ではなく、<strong>「今年のうちに口座から出ていく現金」</strong>の目安です（住民税・国保は前年ベースのため今年分は原則変わりません）。
+            </div>
+            <div class="sim-buttons" id="curSimButtons">
+              <button type="button" class="sim-btn active" data-add="0">＋0円</button>
+              <button type="button" class="sim-btn" data-add="10000">＋1万円</button>
+              <button type="button" class="sim-btn" data-add="50000">＋5万円</button>
+              <button type="button" class="sim-btn" data-add="100000">＋10万円</button>
+              <button type="button" class="sim-btn" data-add="300000">＋30万円</button>
+              <button type="button" class="sim-btn" data-add="500000">＋50万円</button>
+            </div>
+            <div class="sim-result">
+              <div>
+                <div class="sim-label">今年減る所得税見込み</div>
+                <div id="curSimTaxSaved" class="sim-val">0 円</div>
+              </div>
+              <div>
+                <div class="sim-label">今年の手残り変化額</div>
+                <div id="curSimCashDiff" class="sim-val">0 円</div>
+              </div>
+              <div>
+                <div class="sim-label">おためし後の今年手残り</div>
+                <div id="curSimAfterCash" class="sim-val">0 円</div>
+              </div>
+            </div>
+          </div>
         </div>
 
         <!-- 2枚目：来年の着地見込み -->
@@ -926,7 +955,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "cashflow_swipe_v24";
+    const STORAGE_KEY = "cashflow_swipe_v25";
     const TAX_BRACKETS = [
       { max: 1949000, rate: 0.05, deduction: 0 },
       { max: 3299000, rate: 0.10, deduction: 97500 },
@@ -954,6 +983,7 @@
 
     let state = loadState();
     let simAddExpense = 0;
+    let curSimAddExpense = 0;
 
     function loadState() {
       try {
@@ -1196,6 +1226,15 @@
       document.getElementById("curHeroCash").textContent = fmt(cur.netCash);
       document.getElementById("curHeroSub").textContent =
         `売上 ${fmt(cur.sales)} − 経費 ${fmt(cur.expense)} − 税等 ${fmt(cur.incomeTax + cur.resident + cur.health + cur.pension)}`;
+      const curExpSim = cur.expense + curSimAddExpense;
+      const curTaxableSim = Math.max(0, cur.sales - curExpSim - state.deductionTotal);
+      const curIncomeTaxSim = calcIncomeTax(curTaxableSim);
+      const curNetCashSim = cur.sales - curExpSim - curIncomeTaxSim - cur.resident - cur.health - cur.pension;
+      const curTaxSaved = Math.max(0, cur.incomeTax - curIncomeTaxSim);
+      const curCashDiff = curNetCashSim - cur.netCash;
+      document.getElementById("curSimTaxSaved").textContent = curSimAddExpense === 0 ? "0 円" : `−${fmt(curTaxSaved)}`;
+      document.getElementById("curSimCashDiff").textContent = curCashDiff === 0 ? "0 円" : (curCashDiff > 0 ? `+${fmt(curCashDiff)}` : `−${fmt(Math.abs(curCashDiff))}`);
+      document.getElementById("curSimAfterCash").textContent = fmt(curNetCashSim);
       setBar("cur", cur);
       updateTaxBracketUI("cur", cur.taxable);
 
@@ -1379,7 +1418,15 @@
       });
     });
 
-    document.querySelectorAll(".sim-btn").forEach(btn => {
+    document.querySelectorAll("#curSimButtons .sim-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        curSimAddExpense = Number(btn.dataset.add) || 0;
+        document.querySelectorAll("#curSimButtons .sim-btn").forEach(b => b.classList.toggle("active", b === btn));
+        updateAll();
+      });
+    });
+
+    document.querySelectorAll("#simButtons .sim-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         simAddExpense = Number(btn.dataset.add) || 0;
         document.querySelectorAll(".sim-btn").forEach(b => b.classList.toggle("active", b === btn));
