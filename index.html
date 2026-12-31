@@ -261,8 +261,10 @@
     }
     @media (max-width: 560px) {
       .hero-box {
-        height: 168px;
+        height: auto;
+        min-height: 176px;
         padding: 16px;
+        gap: 10px;
       }
     }
     .hero-watermark {
@@ -320,14 +322,15 @@
       color: #1e3a8a;
       border: 1px solid rgba(59, 130, 246, 0.45);
       border-radius: 12px;
-      padding: 9px 12px;
+      padding: 8px 12px;
       text-align: center;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       gap: 2px;
-      margin-top: 2px;
+      align-self: flex-end;
+      margin-top: 24px;
       margin-left: 4px;
       flex-shrink: 0;
     }
@@ -337,7 +340,7 @@
 
     @media (max-width: 560px) {
       .hero-amount { font-size: 1.65rem; }
-      .discount-pill { padding: 8px 10px; margin-left: 2px; }
+      .discount-pill { padding: 7px 10px; margin-top: 26px; margin-left: 2px; }
       .discount-pill-rate { font-size: 0.98rem; }
     }
 
@@ -824,7 +827,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "cashflow_swipe_v21";
+    const STORAGE_KEY = "cashflow_swipe_v22";
     const TAX_BRACKETS = [
       { max: 1949000, rate: 0.05, deduction: 0 },
       { max: 3299000, rate: 0.10, deduction: 97500 },
