@@ -747,7 +747,6 @@
                 <div class="hero-label">年間見込み「今年の手残り」</div>
                 <div id="curHeroCash" class="hero-amount">0 円</div>
               </div>
-              <button type="button" class="hero-advice-btn" data-open-advice>🧭 アドバイス</button>
             </div>
             <div class="hero-breakdown">
               <div class="hero-bd-item"><span class="hero-bd-label">見込み売上</span><span id="curBdSales" class="hero-bd-val">0 円</span></div>
@@ -787,7 +786,10 @@
           </div>
 
           <div class="card">
-            <h2>⚡ 今年中に追加経費を使うと「今の現金」はどう動く？</h2>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+              <h2 style="margin:0;">⚡ 今年中に追加経費を使うと「今の現金」はどう動く？</h2>
+              <button type="button" class="hero-advice-btn" data-open-advice>🧭 アドバイス</button>
+            </div>
             <div style="font-size:0.78rem;color:var(--muted);margin-bottom:10px;">
               来年反映の節税効果ではなく、<strong>「今年のうちに口座から出ていく現金」</strong>の目安です（住民税・国保は前年ベースのため今年分は原則変わりません）。
             </div>
@@ -825,7 +827,6 @@
                 <div class="hero-label">年間見込み「来年の手残り」</div>
                 <div id="nextHeroCash" class="hero-amount">0 円</div>
               </div>
-              <button type="button" class="hero-advice-btn" data-open-advice>🧭 アドバイス</button>
             </div>
             <div class="hero-breakdown">
               <div class="hero-bd-item"><span class="hero-bd-label">見込み売上</span><span id="nextBdSales" class="hero-bd-val">0 円</span></div>
@@ -865,7 +866,10 @@
           </div>
 
           <div class="card">
-            <h2>🧪 「もし今年中に追加で経費を使ったら？」おためし（来年への影響）</h2>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+              <h2 style="margin:0;">🧪 「もし今年中に追加で経費を使ったら？」おためし（来年への影響）</h2>
+              <button type="button" class="hero-advice-btn" data-open-advice>🧭 アドバイス</button>
+            </div>
             <div class="sim-buttons" id="simButtons">
               <button type="button" class="sim-btn active" data-add="0">＋0円</button>
               <button type="button" class="sim-btn" data-add="10000">＋1万円</button>
@@ -1088,7 +1092,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "cashflow_swipe_v27";
+    const STORAGE_KEY = "cashflow_swipe_v28";
     const TAX_BRACKETS = [
       { max: 1949000, rate: 0.05, deduction: 0 },
       { max: 3299000, rate: 0.10, deduction: 97500 },
