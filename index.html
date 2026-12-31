@@ -1,1 +1,1191 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>手残りタイムラグ予報｜今年vs来年</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --ok-bg: #ecfdf5;
+      --ok-border: #10b981;
+      --ok-text: #065f46;
+      --next-bg: #eff6ff;
+      --next-border: #3b82f6;
+      --next-text: #1e3a8a;
+      --adv-bg: #fffbeb;
+      --adv-border: #f59e0b;
+      --adv-text: #78350f;
+      --info-bg: #eff6ff;
+      --info-border: #93c5fd;
+      --info-text: #1e3a8a;
+      --input-bg: #f9fafb;
+      --shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+      --bar-cash: #10b981;
+      --bar-expense: #64748b;
+      --bar-income-tax: #f59e0b;
+      --bar-resident: #8b5cf6;
+      --bar-health: #3b82f6;
+      --bar-pension: #ec4899;
+    }
 
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic UI", "Segoe UI", sans-serif;
+      background: #dcfce7;
+      color: var(--text);
+      line-height: 1.5;
+      padding: 16px;
+      padding-bottom: 48px;
+      transition: background 0.35s ease;
+    }
+    body.mode-next {
+      background: #e0edff;
+    }
+
+    .container { max-width: 820px; margin: 0 auto; }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    h1 { font-size: 1.2rem; margin: 0; line-height: 1.3; }
+    .subtitle { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    button {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { opacity: 0.92; }
+    button.danger { color: #dc2626; border-color: #fca5a5; }
+    button.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      background: var(--card);
+    }
+
+    /* フリップ操作バー（縦画面でも折り返しで高さが変わらないよう固定高さ＆1行維持） */
+    .flip-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      min-height: 44px;
+      flex-wrap: nowrap;
+    }
+    .flip-status {
+      font-size: 0.84rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    .flip-status-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .flip-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      background: #10b981;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .flip-badge.is-next {
+      background: #2563eb;
+      color: #fff;
+    }
+    .flip-btn {
+      background: #059669;
+      color: #fff;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      box-shadow: var(--shadow);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+    .flip-btn.is-next {
+      background: #2563eb;
+    }
+    .flip-btn:active { transform: scale(0.97); }
+
+    @media (max-width: 500px) {
+      .flip-status-text { display: none; }
+    }
+
+    /* スワイプ切替エリア */
+    .swipe-viewport {
+      overflow: hidden;
+      width: 100%;
+      margin-bottom: 16px;
+      touch-action: pan-y;
+    }
+    .swipe-track {
+      display: flex;
+      width: 200%;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+    .swipe-track.dragging {
+      transition: none;
+    }
+    .swipe-panel {
+      width: 50%;
+      flex-shrink: 0;
+    }
+    .swipe-hint {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .swipe-dot {
+      width: 22px;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(31, 41, 55, 0.16);
+      border: none;
+      padding: 0;
+      transition: width 0.2s ease, background 0.2s ease;
+    }
+    .swipe-dot.active.cur { width: 34px; background: #10b981; }
+    .swipe-dot.active.next { width: 34px; background: #2563eb; }
+
+    /* ヒーロー枠：今年・次年度で高さを完全に揃える＋透かし＆カラー */
+    .hero-box {
+      position: relative;
+      overflow: hidden;
+      border-radius: 16px;
+      padding: 18px 20px;
+      height: 156px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 2.5px solid var(--ok-border);
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+    .hero-box.next-mode {
+      border-color: var(--next-border);
+      background: var(--next-bg);
+      color: var(--next-text);
+    }
+    @media (max-width: 560px) {
+      .hero-box {
+        height: 168px;
+        padding: 16px;
+      }
+    }
+    .hero-watermark {
+      position: absolute;
+      right: 14px;
+      bottom: -14px;
+      font-size: 4.5rem;
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      opacity: 0.09;
+      pointer-events: none;
+      user-select: none;
+      line-height: 1;
+    }
+    .hero-top {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .hero-pill {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      background: #10b981;
+      color: #fff;
+      margin-bottom: 4px;
+      white-space: nowrap;
+    }
+    .hero-box.next-mode .hero-pill {
+      background: #2563eb;
+    }
+    .hero-label { font-size: 0.84rem; font-weight: 700; margin-bottom: 2px; white-space: nowrap; }
+    .hero-amount { font-size: 2.05rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
+    .hero-sub {
+      font-size: 0.78rem;
+      opacity: 0.92;
+      position: relative;
+      z-index: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .discount-pill {
+      background: rgba(255, 255, 255, 0.88);
+      color: #1e3a8a;
+      border: 1px solid rgba(59, 130, 246, 0.45);
+      border-radius: 12px;
+      padding: 7px 10px;
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .discount-pill-label { font-size: 0.64rem; font-weight: 700; opacity: 0.85; white-space: nowrap; }
+    .discount-pill-rate { font-size: 1.1rem; font-weight: 800; line-height: 1.2; white-space: nowrap; }
+    .discount-pill-sub { font-size: 0.64rem; opacity: 0.85; white-space: nowrap; }
+
+    @media (max-width: 560px) {
+      .hero-amount { font-size: 1.7rem; }
+      .discount-pill { padding: 6px 8px; }
+      .discount-pill-rate { font-size: 0.95rem; }
+    }
+
+    /* アドバイス＆超大事な補足 */
+    .advice-card {
+      background: var(--adv-bg);
+      border: 1.5px solid var(--adv-border);
+      color: var(--adv-text);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    .advice-title { font-size: 0.92rem; font-weight: 800; margin-bottom: 4px; }
+    .advice-text { font-size: 0.83rem; margin: 0; line-height: 1.55; }
+
+    .super-note {
+      background: var(--info-bg);
+      border: 1px solid var(--info-border);
+      color: var(--info-text);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.82rem;
+      margin-bottom: 14px;
+    }
+    .super-note-title { font-weight: 800; margin-bottom: 4px; font-size: 0.86rem; }
+    .super-note p { margin: 0; line-height: 1.55; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    h2 { font-size: 1rem; margin: 0 0 10px 0; }
+
+    .stacked-bar-wrap {
+      height: 24px;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      margin: 8px 0 12px;
+    }
+    .seg-cash { background: var(--bar-cash); transition: width 0.2s ease; }
+    .seg-expense { background: var(--bar-expense); transition: width 0.2s ease; }
+    .seg-income-tax { background: var(--bar-income-tax); transition: width 0.2s ease; }
+    .seg-resident { background: var(--bar-resident); transition: width 0.2s ease; }
+    .seg-health { background: var(--bar-health); transition: width 0.2s ease; }
+    .seg-pension { background: var(--bar-pension); transition: width 0.2s ease; }
+
+    .legend-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      font-size: 0.8rem;
+    }
+    @media (max-width: 600px) {
+      .legend-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+    /* 毎月の売上・経費ボタン */
+    .months-trigger {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      text-align: left;
+      margin-bottom: 14px;
+    }
+    .sheet-trigger-main { display: flex; flex-direction: column; gap: 2px; }
+    .sheet-trigger-title { font-size: 0.94rem; font-weight: 700; }
+    .sheet-trigger-sub { font-size: 0.78rem; color: var(--muted); font-weight: 500; }
+    .sheet-trigger-arrow { font-size: 1.2rem; color: var(--muted); }
+
+    .sim-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .sim-btn { padding: 7px 12px; border-radius: 999px; font-size: 0.82rem; background: var(--input-bg); }
+    .sim-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .sim-result {
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 600px) { .sim-result { grid-template-columns: 1fr; } }
+    .sim-label { font-size: 0.72rem; color: var(--muted); font-weight: 600; }
+    .sim-val { font-size: 1.05rem; font-weight: 800; margin-top: 2px; }
+
+    /* モーダル */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 1000;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      max-width: 640px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow);
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+    .modal-header h2 { margin: 0; }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    /* 設定モーダル内タブ */
+    .modal-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .modal-tab {
+      padding: 9px 10px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .modal-tab.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+    .field label { font-size: 0.84rem; font-weight: 600; }
+    .field .help { font-size: 0.72rem; color: var(--muted); }
+
+    input[type="number"] {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text);
+      font-size: 0.95rem;
+      text-align: right;
+    }
+    input[type="number"]:focus { outline: 2px solid var(--primary); border-color: var(--primary); }
+
+    .table-wrap { overflow-x: auto; max-height: 55vh; overflow-y: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 440px; }
+    th, td { padding: 7px 6px; border-bottom: 1px solid var(--border); font-size: 0.86rem; }
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.78rem;
+      text-align: left;
+      position: sticky;
+      top: 0;
+      background: var(--card);
+      z-index: 1;
+    }
+    th.num, td.num { text-align: right; }
+
+    .disclaimer {
+      font-size: 0.74rem;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>手残りタイムラグ予報</h1>
+        <div class="subtitle">左右スワイプで「今年（緑）」⇄「来年（青）」をチェック</div>
+      </div>
+      <div class="header-actions">
+        <button id="openMonthsBtn" type="button" class="icon-btn" title="毎月の売上・経費" aria-label="毎月の売上・経費">🗓️</button>
+        <button id="openSettingsBtn" type="button" class="icon-btn" title="設定" aria-label="設定">⚙️</button>
+      </div>
+    </header>
+
+    <!-- フリップ操作バー -->
+    <div class="flip-controls">
+      <div class="flip-status">
+        <span id="flipBadge" class="flip-badge">今年（表面）</span>
+        <span id="flipStatusText" class="flip-status-text">今年の着地見込み（現金ベース）</span>
+      </div>
+      <button id="flipBtn" type="button" class="flip-btn">🔄 来年へ裏返す</button>
+    </div>
+
+    <!-- スワイプインジケーター -->
+    <div class="swipe-hint" aria-label="表示中の年">
+      <button type="button" id="dotCur" class="swipe-dot active cur" aria-label="今年"></button>
+      <button type="button" id="dotNext" class="swipe-dot" aria-label="来年"></button>
+    </div>
+
+    <!-- スワイプ切替エリア -->
+    <div id="swipeViewport" class="swipe-viewport">
+      <div id="swipeTrack" class="swipe-track">
+        <!-- 1枚目：今年の着地見込み -->
+        <div class="swipe-panel">
+          <div class="hero-box">
+                        <div class="hero-top">
+              <div>
+                <span class="hero-pill">📅 今年（確定支出・現金ベース）</span>
+                <div class="hero-label">年間見込み「今年の手残り」</div>
+                <div id="curHeroCash" class="hero-amount">0 円</div>
+              </div>
+            </div>
+            <div id="curHeroSub" class="hero-sub">見込み売上 − 経費 − 今年払う税・国保・年金</div>
+          </div>
+
+          <div class="advice-card">
+            <div id="curAdviceTitle" class="advice-title">🧭 今のあなたへのアドバイス</div>
+            <p id="curAdviceText" class="advice-text">売上と経費を入力すると、節税のために無理な経費を使うべきかどうかの目安が表示されます。</p>
+          </div>
+
+          <div class="super-note">
+            <div class="super-note-title">💡 超大事な補足</div>
+            <p>
+              税率の壁を超えても<strong>全額に高い税率がかかるわけではありません</strong>（超過累進課税）。
+              また、経費を使うと税金は減りますが、出ていく現金の方が大きいため、<strong>「どうせ仕事に必要なもの」</strong>に使うのが基本です。
+            </p>
+          </div>
+
+          <div class="card">
+            <h2>資金の行き先（今年・現金ベース）</h2>
+            <div class="stacked-bar-wrap">
+              <div id="curSegCash" class="seg-cash" style="width:0%"></div>
+              <div id="curSegExpense" class="seg-expense" style="width:0%"></div>
+              <div id="curSegIncomeTax" class="seg-income-tax" style="width:0%"></div>
+              <div id="curSegResident" class="seg-resident" style="width:0%"></div>
+              <div id="curSegHealth" class="seg-health" style="width:0%"></div>
+              <div id="curSegPension" class="seg-pension" style="width:0%"></div>
+            </div>
+            <div class="legend-grid">
+              <div class="legend-item"><span class="dot" style="background:var(--bar-cash)"></span><div><div class="sim-label">今年の手残り</div><strong id="curLegCash">0 円</strong></div></div>
+              <div class="legend-item"><span class="dot" style="background:var(--bar-expense)"></span><div><div class="sim-label">累計経費</div><strong id="curLegExpense">0 円</strong></div></div>
+              <div class="legend-item"><span class="dot" style="background:var(--bar-income-tax)"></span><div><div class="sim-label">所得税見込み</div><strong id="curLegIncomeTax">0 円</strong></div></div>
+              <div class="legend-item"><span class="dot" style="background:var(--bar-resident)"></span><div><div class="sim-label">住民税(今年払う)</div><strong id="curLegResident">0 円</strong></div></div>
+              <div class="legend-item"><span class="dot" style="background:var(--bar-health)"></span><div><div class="sim-label">国保(今年払う)</div><strong id="curLegHealth">0 円</strong></div></div>
+              <div class="legend-item"><span class="dot" style="background:var(--bar-pension)"></span><div><div class="sim-label">国民年金</div><strong id="curLegPension">0 円</strong></div></div>
+            </div>
+          </div>
+        </div>
+
+        </div>
+
+        <!-- 2枚目：来年の着地見込み -->
+        <div class="swipe-panel">
+          <div class="hero-box next-mode">
+                        <div class="hero-top">
+              <div>
+                <span class="hero-pill">⏭ 来年（翌年反映ベース）</span>
+                <div class="hero-label">年間見込み「来年の手残り」</div>
+                <div id="nextHeroCash" class="hero-amount">0 円</div>
+              </div>
+              <div class="discount-pill">
+                <div class="discount-pill-label">いま経費を使うと（翌年反映）</div>
+                <div id="nextDiscountRate" class="discount-pill-rate">実質 0% OFF</div>
+                <div id="nextDiscountExample" class="discount-pill-sub">10万円 → 実質 10万円</div>
+              </div>
+            </div>
+            <div id="nextHeroSub" class="hero-sub">見込み売上 − 経費 − 翌年の税・国保・年金</div>
+          </div>
+
+          <div class="advice-card">
+            <div id="nextAdviceTitle" class="advice-title">🧭 今のあなたへのアドバイス</div>
+            <p id="nextAdviceText" class="advice-text">売上と経費を入力すると、節税のために無理な経費を使うべきかどうかの目安が表示されます。</p>
+          </div>
+
+          <div class="super-note">
+            <div class="super-note-title">💡 超大事な補足</div>
+            <p>
+              税率の壁を超えても<strong>全額に高い税率がかかるわけではありません</strong>（超過累進課税）。
+              また、経費を使うと税金は減りますが、出ていく現金の方が大きいため、<strong>「どうせ仕事に必要なもの」</strong>に使うのが基本です。
+            </p>
+          </div>
+
+          <div class="card">
+            <h2>資金の行き先（来年・翌年反映ベース）</h2>
+            <div class="stacked-bar-wrap">
+              <div id="nextSegCash" class="seg-cash" style="width:0%"></div>
+              <div id="nextSegExpense" class="seg-expense" style="width:0%"></div>
+              <div id="nextSegIncomeTax" class="seg-income-tax" style="width:0%"></div>
+              <div id="nextSegResident" class="seg-resident" style="width:0%"></div>
+              <div id="nextSegHealth" class="seg-health" style="width:0%"></div>
+              <div id="nextSegPension" class="seg-pension" style="width:0%"></div>
+            </div>
+            <div class="legend-grid">
+              <div class="legend-item"><span class="dot" style="background:var(--bar-cash)"></span><div><div class="sim-label">来年の手残り</div><strong id="nextLegCash">0 円</strong></div></div>
+              <div class="legend-item"><span class="dot" style="background:var(--bar-expense)"></span><div><div class="sim-label">想定経費</div><strong id="nextLegExpense">0 円</strong></div></div>
+              <div class="legend-item"><span class="dot" style="background:var(--bar-income-tax)"></span><div><div class="sim-label">所得税見込み</div><strong id="nextLegIncomeTax">0 円</strong></div></div>
+              <div class="legend-item"><span class="dot" style="background:var(--bar-resident)"></span><div><div class="sim-label">住民税(今年所得分)</div><strong id="nextLegResident">0 円</strong></div></div>
+              <div class="legend-item"><span class="dot" style="background:var(--bar-health)"></span><div><div class="sim-label">国保(今年所得分)</div><strong id="nextLegHealth">0 円</strong></div></div>
+              <div class="legend-item"><span class="dot" style="background:var(--bar-pension)"></span><div><div class="sim-label">国民年金</div><strong id="nextLegPension">0 円</strong></div></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>🧪 「もし今年中に追加で経費を使ったら？」おためし（来年への影響）</h2>
+            <div class="sim-buttons" id="simButtons">
+              <button type="button" class="sim-btn active" data-add="0">＋0円</button>
+              <button type="button" class="sim-btn" data-add="10000">＋1万円</button>
+              <button type="button" class="sim-btn" data-add="50000">＋5万円</button>
+              <button type="button" class="sim-btn" data-add="100000">＋10万円</button>
+              <button type="button" class="sim-btn" data-add="300000">＋30万円</button>
+              <button type="button" class="sim-btn" data-add="500000">＋50万円</button>
+            </div>
+            <div class="sim-result">
+              <div>
+                <div class="sim-label">減る税・国保（来年反映含む）</div>
+                <div id="simTaxSaved" class="sim-val">0 円</div>
+              </div>
+              <div>
+                <div class="sim-label">来年の手残り変化額</div>
+                <div id="simCashDiff" class="sim-val">0 円</div>
+              </div>
+              <div>
+                <div class="sim-label">おためし後の来年手残り</div>
+                <div id="simAfterCash" class="sim-val">0 円</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="disclaimer">
+      ※概算シミュレーションです。入力データはブラウザ（localStorage）に自動保存されます。
+    </div>
+  </div>
+
+  <!-- モーダル1：設定（確定支出と計算条件 / 来年見込みの前提） -->
+  <div id="settingsModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>⚙️ 設定</h2>
+        <button id="closeSettingsBtn" type="button">✕</button>
+      </div>
+
+      <div class="modal-tabs" role="tablist">
+        <button type="button" class="modal-tab active" data-tab="tabFixed">確定支出・計算条件</button>
+        <button type="button" class="modal-tab" data-tab="tabNext">来年見込みの前提</button>
+      </div>
+
+      <div id="tabFixed" class="tab-pane active">
+        <div class="grid-2">
+          <div class="field">
+            <label for="fixedResidentTaxYear">今年払う住民税（年額・前年ベース）</label>
+            <input id="fixedResidentTaxYear" type="number" min="0" step="1000" placeholder="0" value="0" />
+            <div class="help">通知書の年額をそのまま入力（今年モード用）</div>
+          </div>
+          <div class="field">
+            <label for="fixedHealthInsYear">今年払う国保（年額・前年ベース）</label>
+            <input id="fixedHealthInsYear" type="number" min="0" step="1000" placeholder="0" value="0" />
+            <div class="help">通知書の年額をそのまま入力（今年モード用）</div>
+          </div>
+          <div class="field">
+            <label for="nationalPensionMonthly">国民年金（月額・円）</label>
+            <input id="nationalPensionMonthly" type="number" min="0" step="100" placeholder="0" value="17500" />
+            <div id="pensionHelp" class="help">年額換算：210,000 円</div>
+          </div>
+          <div class="field">
+            <label for="deductionTotal">控除の合計見込み（所得税計算用・円）</label>
+            <input id="deductionTotal" type="number" min="0" step="10000" placeholder="0" value="1130000" />
+            <div class="help">基礎控除48万＋青色65万＝113万円目安</div>
+          </div>
+          <div class="field">
+            <label for="expectedMonthlySales">未入力月の売上見込み（円/月）</label>
+            <input id="expectedMonthlySales" type="number" min="0" step="10000" placeholder="0" value="0" />
+            <div class="help">0なら入力済み月の平均で自動計算</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="tabNext" class="tab-pane">
+        <div style="font-size:0.8rem;color:var(--muted);margin-bottom:10px;">
+          同じ働き方での変化を確認したいときは、売上伸び率 <strong>0%</strong>・経費想定 <strong>100%</strong> のままにしてください。
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="nextSalesGrowth">来年の売上伸び率（%）</label>
+            <input id="nextSalesGrowth" type="number" min="-90" max="300" step="5" placeholder="0" value="0" />
+            <div class="help">0%なら今年と同じ見込み売上</div>
+          </div>
+          <div class="field">
+            <label for="nextExpenseRatio">来年の経費想定（今年の何%）</label>
+            <input id="nextExpenseRatio" type="number" min="0" max="300" step="5" placeholder="0" value="100" />
+            <div class="help">100%なら今年と同じ経費水準</div>
+          </div>
+          <div class="field">
+            <label for="nextHealthRate">来年 国保概算料率（%）</label>
+            <input id="nextHealthRate" type="number" min="0" max="30" step="0.5" placeholder="0" value="10" />
+            <div class="help">所得割目安（＋均等割5万円）</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-actions" style="justify-content: space-between;">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="sampleBtn" type="button">サンプル入力</button>
+          <button id="resetBtn" type="button" class="danger">リセット</button>
+        </div>
+        <button id="doneSettingsBtn" type="button" class="primary">完了</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- モーダル2：毎月の売上・経費 -->
+  <div id="monthsModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>📝 毎月の売上・経費</h2>
+        <button id="closeMonthsBtn" type="button">✕</button>
+      </div>
+      <div style="font-size:0.78rem;color:var(--muted);margin-bottom:8px;">
+        タップすると0が自動で消えます。空欄のままにすると0として計算されます。
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>月</th>
+              <th class="num">売上（円）</th>
+              <th class="num">経費（円）</th>
+              <th class="num">単月利益</th>
+            </tr>
+          </thead>
+          <tbody id="monthTableBody"></tbody>
+        </table>
+      </div>
+      <div class="modal-actions">
+        <button id="doneMonthsBtn" type="button" class="primary">完了</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "cashflow_swipe_v5";
+    const TAX_BRACKETS = [
+      { max: 1949000, rate: 0.05, deduction: 0 },
+      { max: 3299000, rate: 0.10, deduction: 97500 },
+      { max: 6949000, rate: 0.20, deduction: 427500 },
+      { max: 8999000, rate: 0.23, deduction: 636000 },
+      { max: 17999000, rate: 0.33, deduction: 1536000 },
+      { max: 39999000, rate: 0.40, deduction: 2796000 },
+      { max: Infinity, rate: 0.45, deduction: 4796000 }
+    ];
+
+    function defaultState() {
+      return {
+        isFlipped: false,
+        fixedResidentTaxYear: 0,
+        fixedHealthInsYear: 0,
+        nationalPensionMonthly: 17500,
+        deductionTotal: 1130000,
+        expectedMonthlySales: 0,
+        nextSalesGrowth: 0,
+        nextExpenseRatio: 100,
+        nextHealthRate: 10,
+        months: Array.from({ length: 12 }, (_, i) => ({ month: i + 1, sales: 0, expense: 0 }))
+      };
+    }
+
+    let state = loadState();
+    let simAddExpense = 0;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        if (!parsed.months || parsed.months.length !== 12) return defaultState();
+        return Object.assign(defaultState(), parsed);
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function fmt(n) {
+      return Math.round(n).toLocaleString("ja-JP") + " 円";
+    }
+
+    function calcIncomeTax(taxable) {
+      const floored = Math.floor(Math.max(0, taxable) / 1000) * 1000;
+      const b = TAX_BRACKETS.find(x => floored <= x.max) || TAX_BRACKETS[TAX_BRACKETS.length - 1];
+      const base = Math.max(0, Math.floor(floored * b.rate - b.deduction));
+      return base + Math.floor(base * 0.021);
+    }
+
+    function calcResidentFromTaxable(taxable) {
+      if (taxable <= 0) return 0;
+      return Math.floor(Math.floor(taxable / 1000) * 1000 * 0.10) + 5000;
+    }
+
+    function calcHealthFromTaxable(taxable, ratePct) {
+      if (taxable <= 0) return 0;
+      const r = Math.max(0, Number(ratePct) || 0) / 100;
+      return Math.min(1060000, Math.floor(taxable * r) + 50000);
+    }
+
+    function bindZeroClear(input) {
+      input.addEventListener("focus", () => {
+        if (input.value === "0") input.value = "";
+      });
+      input.addEventListener("blur", () => {
+        if (input.value.trim() === "") input.value = "0";
+      });
+    }
+
+    let dragStartX = 0;
+    let dragDeltaX = 0;
+    let isDragging = false;
+
+    function applyTrackOffset(extraPx = 0) {
+      const track = document.getElementById("swipeTrack");
+      const basePct = state.isFlipped ? -50 : 0;
+      if (extraPx === 0) {
+        track.style.transform = `translate3d(${basePct}%, 0, 0)`;
+      } else {
+        track.style.transform = `translate3d(calc(${basePct}% + ${extraPx}px), 0, 0)`;
+      }
+    }
+
+    function syncFlipUI() {
+      const badge = document.getElementById("flipBadge");
+      const status = document.getElementById("flipStatusText");
+      const btn = document.getElementById("flipBtn");
+      const dotCur = document.getElementById("dotCur");
+      const dotNext = document.getElementById("dotNext");
+
+      document.body.classList.toggle("mode-next", state.isFlipped);
+      applyTrackOffset(0);
+
+      dotCur.classList.toggle("active", !state.isFlipped);
+      dotNext.classList.toggle("active", state.isFlipped);
+
+      if (state.isFlipped) {
+        badge.textContent = "来年";
+        badge.classList.add("is-next");
+        status.textContent = "来年の着地見込み（翌年反映ベース）";
+        btn.textContent = "← 今年へ";
+        btn.classList.add("is-next");
+      } else {
+        badge.textContent = "今年";
+        badge.classList.remove("is-next");
+        status.textContent = "今年の着地見込み（現金ベース）";
+        btn.textContent = "来年へ →";
+        btn.classList.remove("is-next");
+      }
+    }
+
+    function syncInputs() {
+      document.getElementById("fixedResidentTaxYear").value = state.fixedResidentTaxYear;
+      document.getElementById("fixedHealthInsYear").value = state.fixedHealthInsYear;
+      document.getElementById("nationalPensionMonthly").value = state.nationalPensionMonthly;
+      document.getElementById("deductionTotal").value = state.deductionTotal;
+      document.getElementById("expectedMonthlySales").value = state.expectedMonthlySales;
+      document.getElementById("nextSalesGrowth").value = state.nextSalesGrowth;
+      document.getElementById("nextExpenseRatio").value = state.nextExpenseRatio;
+      document.getElementById("nextHealthRate").value = state.nextHealthRate;
+    }
+
+    function buildTable() {
+      const tbody = document.getElementById("monthTableBody");
+      tbody.innerHTML = "";
+      state.months.forEach((m, idx) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${m.month}月</td>
+          <td class="num"><input type="number" min="0" step="1000" placeholder="0" data-idx="${idx}" data-field="sales" value="${m.sales}" /></td>
+          <td class="num"><input type="number" min="0" step="1000" placeholder="0" data-idx="${idx}" data-field="expense" value="${m.expense}" /></td>
+          <td class="num" id="profit-${idx}">${fmt(m.sales - m.expense)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+      tbody.querySelectorAll("input").forEach(input => {
+        bindZeroClear(input);
+        input.addEventListener("input", e => {
+          const idx = Number(e.target.dataset.idx);
+          const field = e.target.dataset.field;
+          const raw = e.target.value;
+          state.months[idx][field] = raw === "" ? 0 : Math.max(0, Number(raw) || 0);
+          saveState();
+          updateAll();
+        });
+      });
+    }
+
+    function computeCurrent() {
+      const filled = state.months.filter(m => m.sales > 0);
+      const totalSalesActual = state.months.reduce((s, m) => s + m.sales, 0);
+      const totalExpenseActual = state.months.reduce((s, m) => s + m.expense, 0);
+      const emptyCount = 12 - filled.length;
+      const avgSales = filled.length > 0 ? totalSalesActual / filled.length : 0;
+      const estMonth = state.expectedMonthlySales > 0 ? state.expectedMonthlySales : avgSales;
+      const sales = totalSalesActual + estMonth * emptyCount;
+
+      const resident = Math.max(0, Number(state.fixedResidentTaxYear) || 0);
+      const health = Math.max(0, Number(state.fixedHealthInsYear) || 0);
+      const pension = Math.max(0, Number(state.nationalPensionMonthly) || 0) * 12;
+
+      const taxable = Math.max(0, sales - totalExpenseActual - state.deductionTotal);
+      const incomeTax = calcIncomeTax(taxable);
+      const netCash = sales - totalExpenseActual - incomeTax - resident - health - pension;
+      return { totalSalesActual, sales, expense: totalExpenseActual, taxable, incomeTax, resident, health, pension, netCash };
+    }
+
+    function computeNext(addExpense) {
+      const cur = computeCurrent();
+      const curExpWithAdd = cur.expense + addExpense;
+      const curTaxableWithAdd = Math.max(0, cur.sales - curExpWithAdd - state.deductionTotal);
+
+      const growth = (Number(state.nextSalesGrowth) || 0) / 100;
+      const expRatio = Math.max(0, Number(state.nextExpenseRatio) || 0) / 100;
+      const nextSales = Math.max(0, cur.sales * (1 + growth));
+      const nextExpense = Math.max(0, curExpWithAdd * expRatio);
+      const nextResident = calcResidentFromTaxable(curTaxableWithAdd);
+      const nextHealth = calcHealthFromTaxable(curTaxableWithAdd, state.nextHealthRate);
+      const nextTaxable = Math.max(0, nextSales - nextExpense - state.deductionTotal);
+      const nextIncomeTax = calcIncomeTax(nextTaxable);
+      const nextNetCash = nextSales - nextExpense - nextIncomeTax - nextResident - nextHealth - cur.pension;
+      return {
+        sales: nextSales,
+        expense: nextExpense,
+        incomeTax: nextIncomeTax,
+        resident: nextResident,
+        health: nextHealth,
+        pension: cur.pension,
+        netCash: nextNetCash,
+        taxTotal: nextIncomeTax + nextResident + nextHealth
+      };
+    }
+
+    function setBar(prefix, data) {
+      const barCash = Math.max(0, data.netCash);
+      const denom = Math.max(1, data.sales, barCash + data.expense + data.incomeTax + data.resident + data.health + data.pension);
+      document.getElementById(prefix + "SegCash").style.width = `${(barCash / denom) * 100}%`;
+      document.getElementById(prefix + "SegExpense").style.width = `${(data.expense / denom) * 100}%`;
+      document.getElementById(prefix + "SegIncomeTax").style.width = `${(data.incomeTax / denom) * 100}%`;
+      document.getElementById(prefix + "SegResident").style.width = `${(data.resident / denom) * 100}%`;
+      document.getElementById(prefix + "SegHealth").style.width = `${(data.health / denom) * 100}%`;
+      document.getElementById(prefix + "SegPension").style.width = `${(data.pension / denom) * 100}%`;
+
+      document.getElementById(prefix + "LegCash").textContent = fmt(data.netCash);
+      document.getElementById(prefix + "LegExpense").textContent = fmt(data.expense);
+      document.getElementById(prefix + "LegIncomeTax").textContent = fmt(data.incomeTax);
+      document.getElementById(prefix + "LegResident").textContent = fmt(data.resident);
+      document.getElementById(prefix + "LegHealth").textContent = fmt(data.health);
+      document.getElementById(prefix + "LegPension").textContent = fmt(data.pension);
+    }
+
+    function updateAll() {
+      syncFlipUI();
+
+      const pension = Math.max(0, Number(state.nationalPensionMonthly) || 0) * 12;
+      document.getElementById("pensionHelp").textContent = `年額換算：${fmt(pension)}`;
+
+      state.months.forEach((m, i) => {
+        const el = document.getElementById(`profit-${i}`);
+        if (el) el.textContent = fmt(m.sales - m.expense);
+      });
+
+      // 表面：今年
+      const cur = computeCurrent();
+      document.getElementById("curHeroCash").textContent = fmt(cur.netCash);
+      document.getElementById("curHeroSub").textContent =
+        `売上 ${fmt(cur.sales)} − 経費 ${fmt(cur.expense)} − 税等 ${fmt(cur.incomeTax + cur.resident + cur.health + cur.pension)}`;
+      setBar("cur", cur);
+
+      // 裏面：次年度
+      const nextBase = computeNext(0);
+      const nextSim = computeNext(simAddExpense);
+      const nextSaved = Math.max(0, nextBase.taxTotal - nextSim.taxTotal);
+      const nextDiff = nextSim.netCash - nextBase.netCash;
+
+      document.getElementById("nextHeroCash").textContent = fmt(nextSim.netCash);
+      document.getElementById("nextHeroSub").textContent =
+        `売上 ${fmt(nextSim.sales)} − 経費 ${fmt(nextSim.expense)} − 翌年税等 ${fmt(nextSim.incomeTax + nextSim.resident + nextSim.health + nextSim.pension)}`;
+      setBar("next", nextSim);
+
+      // 実質割引率
+      const probe = computeNext(100000);
+      const probeSaved = cur.taxable > 0 ? Math.max(0, nextBase.taxTotal - probe.taxTotal) : 0;
+      const discountPct = cur.taxable > 0 ? Math.min(60, Math.round((probeSaved / 100000) * 100)) : 0;
+      const probeNetCost = Math.max(0, 100000 - probeSaved);
+      document.getElementById("nextDiscountRate").textContent = `実質 ${discountPct}% OFF`;
+      document.getElementById("nextDiscountExample").textContent =
+        cur.taxable > 0 ? `10万 → 実質 ${(probeNetCost / 10000).toFixed(1)}万` : "課税所得0円のため変動なし";
+
+      document.getElementById("simTaxSaved").textContent = simAddExpense === 0 ? "0 円" : `−${fmt(nextSaved)}`;
+      document.getElementById("simCashDiff").textContent = nextDiff === 0 ? "0 円" : (nextDiff > 0 ? `+${fmt(nextDiff)}` : `−${fmt(Math.abs(nextDiff))}`);
+      document.getElementById("simAfterCash").textContent = fmt(nextSim.netCash);
+
+      document.getElementById("monthsSummaryText").textContent =
+        `売上 ${cur.totalSalesActual.toLocaleString("ja-JP")}円 / 経費 ${cur.expense.toLocaleString("ja-JP")}円`;
+
+      // アドバイス（表・裏ともに同じ内容を表示）
+      let advTitle = "🧭 今のあなたへのアドバイス";
+      let advText = "まずは「毎月の売上・経費を入力」から売上を入力すると、今年と来年の手残りや実質割引率の目安が表示されます。";
+      if (cur.sales > 0 && cur.taxable === 0) {
+        advTitle = "🧭 アドバイス：いまは経費を足しても節税効果は小さめ";
+        advText = "課税所得が0円付近のため、経費を増やしても税金・国保はほとんど減りません。現金温存を優先しましょう。";
+      } else if (cur.sales > 0) {
+        advTitle = `🧭 アドバイス：いま経費を使うと翌年反映で「実質 ${discountPct}% OFF」感覚`;
+        advText = `今年中に10万円の経費を使うと、翌年分を含めて税金・国保が約${fmt(probeSaved)}減りますが、手元現金は差し引き約${fmt(probeNetCost)}減ります。PC・機材・小規模企業共済など「どうせ必要なもの」だけ使うのが最も得です。`;
+      }
+      document.getElementById("curAdviceTitle").textContent = advTitle;
+      document.getElementById("curAdviceText").textContent = advText;
+      document.getElementById("nextAdviceTitle").textContent = advTitle;
+      document.getElementById("nextAdviceText").textContent = advText;
+    }
+
+    // 切替ボタン・ドット
+    document.getElementById("flipBtn").addEventListener("click", () => {
+      state.isFlipped = !state.isFlipped;
+      saveState();
+      updateAll();
+    });
+    document.getElementById("dotCur").addEventListener("click", () => {
+      state.isFlipped = false;
+      saveState();
+      updateAll();
+    });
+    document.getElementById("dotNext").addEventListener("click", () => {
+      state.isFlipped = true;
+      saveState();
+      updateAll();
+    });
+
+    // 左右スワイプ操作
+    const swipeViewport = document.getElementById("swipeViewport");
+    const swipeTrack = document.getElementById("swipeTrack");
+
+    swipeViewport.addEventListener("touchstart", e => {
+      if (e.touches.length !== 1) return;
+      dragStartX = e.touches[0].clientX;
+      dragDeltaX = 0;
+      isDragging = true;
+      swipeTrack.classList.add("dragging");
+    }, { passive: true });
+
+    swipeViewport.addEventListener("touchmove", e => {
+      if (!isDragging || e.touches.length !== 1) return;
+      dragDeltaX = e.touches[0].clientX - dragStartX;
+      // 端でのゴム感（少しだけ抑える）
+      if ((!state.isFlipped && dragDeltaX > 0) || (state.isFlipped && dragDeltaX < 0)) {
+        dragDeltaX *= 0.3;
+      }
+      applyTrackOffset(dragDeltaX);
+    }, { passive: true });
+
+    swipeViewport.addEventListener("touchend", () => {
+      if (!isDragging) return;
+      isDragging = false;
+      swipeTrack.classList.remove("dragging");
+      const threshold = 60;
+      if (dragDeltaX < -threshold && !state.isFlipped) {
+        state.isFlipped = true;
+        saveState();
+      } else if (dragDeltaX > threshold && state.isFlipped) {
+        state.isFlipped = false;
+        saveState();
+      }
+      updateAll();
+    });
+
+    // モーダル制御
+    const settingsModal = document.getElementById("settingsModal");
+    const monthsModal = document.getElementById("monthsModal");
+
+    document.getElementById("openSettingsBtn").addEventListener("click", () => settingsModal.classList.add("open"));
+    document.getElementById("closeSettingsBtn").addEventListener("click", () => settingsModal.classList.remove("open"));
+    document.getElementById("doneSettingsBtn").addEventListener("click", () => settingsModal.classList.remove("open"));
+
+    document.getElementById("openMonthsBtn").addEventListener("click", () => monthsModal.classList.add("open"));
+    document.getElementById("closeMonthsBtn").addEventListener("click", () => monthsModal.classList.remove("open"));
+    document.getElementById("doneMonthsBtn").addEventListener("click", () => monthsModal.classList.remove("open"));
+
+    [settingsModal, monthsModal].forEach(backdrop => {
+      backdrop.addEventListener("click", e => {
+        if (e.target === backdrop) backdrop.classList.remove("open");
+      });
+    });
+
+    // 設定モーダル内タブ切替
+    document.querySelectorAll(".modal-tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".modal-tab").forEach(t => t.classList.toggle("active", t === tab));
+        document.querySelectorAll(".tab-pane").forEach(p => p.classList.toggle("active", p.id === tab.dataset.tab));
+      });
+    });
+
+    // 入力イベント＆0自動クリア
+    ["fixedResidentTaxYear", "fixedHealthInsYear", "nationalPensionMonthly", "deductionTotal", "expectedMonthlySales", "nextSalesGrowth", "nextExpenseRatio", "nextHealthRate"].forEach(id => {
+      const el = document.getElementById(id);
+      bindZeroClear(el);
+      el.addEventListener("input", e => {
+        const raw = e.target.value;
+        const val = raw === "" ? 0 : (Number(raw) || 0);
+        state[id] = id === "nextSalesGrowth" ? Math.max(-90, Math.min(300, val)) : Math.max(0, val);
+        saveState();
+        updateAll();
+      });
+    });
+
+    document.querySelectorAll(".sim-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        simAddExpense = Number(btn.dataset.add) || 0;
+        document.querySelectorAll(".sim-btn").forEach(b => b.classList.toggle("active", b === btn));
+        updateAll();
+      });
+    });
+
+    document.getElementById("sampleBtn").addEventListener("click", () => {
+      state.fixedResidentTaxYear = 220000;
+      state.fixedHealthInsYear = 280000;
+      state.nationalPensionMonthly = 17500;
+      state.deductionTotal = 1130000;
+      state.expectedMonthlySales = 500000;
+      state.nextSalesGrowth = 0;
+      state.nextExpenseRatio = 100;
+      state.nextHealthRate = 10;
+      const sample = [
+        [450000, 90000], [480000, 110000], [520000, 120000],
+        [500000, 85000], [550000, 140000], [510000, 95000],
+        [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0]
+      ];
+      state.months.forEach((m, i) => { m.sales = sample[i][0]; m.expense = sample[i][1]; });
+      syncInputs();
+      buildTable();
+      saveState();
+      updateAll();
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      if (!confirm("入力データをすべてリセットしますか？")) return;
+      const f = state.isFlipped;
+      state = defaultState();
+      state.isFlipped = f;
+      syncInputs();
+      buildTable();
+      saveState();
+      updateAll();
+    });
+
+    syncInputs();
+    buildTable();
+    updateAll();
+  </script>
+</body>
+</html>
