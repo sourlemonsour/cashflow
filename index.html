@@ -235,8 +235,9 @@
       padding: 0;
       transition: width 0.2s ease, background 0.2s ease;
     }
-    .swipe-dot.active.cur { width: 34px; background: #10b981; }
-    .swipe-dot.active.next { width: 34px; background: #2563eb; }
+    .swipe-dot.active { width: 34px; }
+    .swipe-dot.cur.active { background: #10b981; }
+    .swipe-dot.next.active { background: #2563eb; }
 
     /* ヒーロー枠：今年・次年度で高さを完全に揃える＋透かし＆カラー */
     .hero-box {
@@ -244,10 +245,11 @@
       overflow: hidden;
       border-radius: 16px;
       padding: 18px 20px;
-      height: 156px;
+      min-height: 204px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      gap: 10px;
       border: 2.5px solid var(--ok-border);
       background: var(--ok-bg);
       color: var(--ok-text);
@@ -307,6 +309,62 @@
     }
     .hero-label { font-size: 0.84rem; font-weight: 700; margin-bottom: 2px; white-space: nowrap; }
     .hero-amount { font-size: 2.05rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
+    .hero-tax-box {
+      position: relative;
+      z-index: 1;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .hero-box.next-mode .hero-tax-box {
+      border-color: rgba(59, 130, 246, 0.35);
+    }
+    .hero-tax-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      flex-wrap: wrap;
+    }
+    .hero-tax-rate {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: #10b981;
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.72rem;
+      white-space: nowrap;
+    }
+    .hero-box.next-mode .hero-tax-rate {
+      background: #2563eb;
+    }
+    .hero-tax-next {
+      font-size: 0.72rem;
+      opacity: 0.92;
+      white-space: nowrap;
+    }
+    .hero-tax-track {
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.1);
+      overflow: hidden;
+    }
+    .hero-tax-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: #10b981;
+      transition: width 0.25s ease;
+    }
+    .hero-box.next-mode .hero-tax-fill {
+      background: #2563eb;
+    }
     .hero-sub {
       font-size: 0.78rem;
       opacity: 0.92;
@@ -582,8 +640,8 @@
 
     <!-- スワイプインジケーター -->
     <div class="swipe-hint" aria-label="表示中の年">
-      <button type="button" id="dotCur" class="swipe-dot active cur" aria-label="今年"></button>
-      <button type="button" id="dotNext" class="swipe-dot" aria-label="来年"></button>
+      <button type="button" id="dotCur" class="swipe-dot cur active" aria-label="今年"></button>
+      <button type="button" id="dotNext" class="swipe-dot next" aria-label="来年"></button>
     </div>
 
     <!-- スワイプ切替エリア -->
@@ -600,6 +658,13 @@
               </div>
             </div>
             <div id="curHeroSub" class="hero-sub">見込み売上 − 経費 − 今年払う税・国保・年金</div>
+            <div class="hero-tax-box">
+              <div class="hero-tax-head">
+                <span id="curTaxRate" class="hero-tax-rate">所得税率 5%</span>
+                <span id="curTaxNext" class="hero-tax-next">次の壁まで あと 0 円</span>
+              </div>
+              <div class="hero-tax-track"><div id="curTaxFill" class="hero-tax-fill" style="width:0%"></div></div>
+            </div>
           </div>
 
           <div class="advice-card">
@@ -652,6 +717,13 @@
               </div>
             </div>
             <div id="nextHeroSub" class="hero-sub">見込み売上 − 経費 − 翌年の税・国保・年金</div>
+            <div class="hero-tax-box">
+              <div class="hero-tax-head">
+                <span id="nextTaxRate" class="hero-tax-rate">所得税率 5%</span>
+                <span id="nextTaxNext" class="hero-tax-next">次の壁まで あと 0 円</span>
+              </div>
+              <div class="hero-tax-track"><div id="nextTaxFill" class="hero-tax-fill" style="width:0%"></div></div>
+            </div>
           </div>
 
           <div class="advice-card">
@@ -827,7 +899,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "cashflow_swipe_v22";
+    const STORAGE_KEY = "cashflow_swipe_v23";
     const TAX_BRACKETS = [
       { max: 1949000, rate: 0.05, deduction: 0 },
       { max: 3299000, rate: 0.10, deduction: 97500 },
@@ -881,6 +953,42 @@
       const b = TAX_BRACKETS.find(x => floored <= x.max) || TAX_BRACKETS[TAX_BRACKETS.length - 1];
       const base = Math.max(0, Math.floor(floored * b.rate - b.deduction));
       return base + Math.floor(base * 0.021);
+    }
+
+    function getTaxBracketInfo(taxable) {
+      const val = Math.max(0, taxable);
+      const floored = Math.floor(val / 1000) * 1000;
+      let prevMax = 0;
+      for (let i = 0; i < TAX_BRACKETS.length; i++) {
+        const b = TAX_BRACKETS[i];
+        if (floored <= b.max) {
+          const pct = Math.round(b.rate * 100);
+          if (b.max === Infinity) {
+            return { pct, nextText: "最高税率ゾーン（45%）", progress: 100 };
+          }
+          const nextRate = Math.round(TAX_BRACKETS[i + 1].rate * 100);
+          const remain = Math.max(0, (b.max + 1000) - floored);
+          const span = Math.max(1, (b.max + 1000) - prevMax);
+          const progress = Math.min(100, Math.max(0, ((floored - prevMax) / span) * 100));
+          return {
+            pct,
+            nextText: `次の壁(${nextRate}%)まで あと ${fmt(remain)}`,
+            progress
+          };
+        }
+        prevMax = b.max + 1000;
+      }
+      return { pct: 5, nextText: "次の壁まで あと 1,950,000 円", progress: 0 };
+    }
+
+    function updateTaxBracketUI(prefix, taxable) {
+      const info = getTaxBracketInfo(taxable);
+      document.getElementById(prefix + "TaxRate").textContent =
+        taxable <= 0 ? "所得税率 0%（非課税）" : `所得税率 ${info.pct}%`;
+      document.getElementById(prefix + "TaxNext").textContent =
+        taxable <= 0 ? "課税所得 0 円（控除内）" : info.nextText;
+      document.getElementById(prefix + "TaxFill").style.width =
+        `${taxable <= 0 ? 0 : info.progress}%`;
     }
 
     function calcResidentFromTaxable(taxable) {
@@ -1062,6 +1170,7 @@
       document.getElementById("curHeroSub").textContent =
         `売上 ${fmt(cur.sales)} − 経費 ${fmt(cur.expense)} − 税等 ${fmt(cur.incomeTax + cur.resident + cur.health + cur.pension)}`;
       setBar("cur", cur);
+      updateTaxBracketUI("cur", cur.taxable);
 
       // 裏面：次年度
       const nextBase = computeNext(0);
@@ -1073,6 +1182,8 @@
       document.getElementById("nextHeroSub").textContent =
         `売上 ${fmt(nextSim.sales)} − 経費 ${fmt(nextSim.expense)} − 翌年税等 ${fmt(nextSim.incomeTax + nextSim.resident + nextSim.health + nextSim.pension)}`;
       setBar("next", nextSim);
+      const nextTaxableSim = Math.max(0, nextSim.sales - nextSim.expense - state.deductionTotal);
+      updateTaxBracketUI("next", nextTaxableSim);
 
       // 実質割引率
       const probe = computeNext(100000);
