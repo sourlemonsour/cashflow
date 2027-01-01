@@ -973,7 +973,7 @@
                 </div>
               </div>
               <div class="hero-bd-item"><span class="hero-bd-label">今年払う税等</span><span id="curBdTax" class="hero-bd-val">0 円</span></div>
-              <div class="hero-bd-item"><span class="hero-bd-label" style="display:inline-flex;align-items:center;gap:4px;">消費税納税見込み（別枠 <button type="button" class="tax-info-btn" data-open-consumption-note title="別枠の意味" aria-label="別枠の意味" style="width:20px;height:20px;font-size:0.72rem;">💡</button>）</span><span id="curBdConsumptionTax" class="hero-bd-val">0 円</span></div>
+              <div class="hero-bd-item"><span class="hero-bd-label" style="display:inline-flex;align-items:center;gap:4px;">消費税納税見込み（別枠）<button type="button" class="tax-info-btn" data-open-consumption-note title="別枠の意味" aria-label="別枠の意味" style="width:20px;height:20px;font-size:0.72rem;">💡</button></span><span id="curBdConsumptionTax" class="hero-bd-val">0 円</span></div>
               <div class="hero-bd-item"><span class="hero-bd-label">源泉徴収見込み / 還付目安</span><span id="curBdWithholding" class="hero-bd-val">0円 / 0円</span></div>
               <div class="hero-bd-item"><span class="hero-bd-label">課税所得見込み</span><span id="curBdTaxable" class="hero-bd-val">0 円</span></div>
             </div>
@@ -1072,7 +1072,7 @@
                 </div>
               </div>
               <div class="hero-bd-item"><span class="hero-bd-label">翌年払う税等</span><span id="nextBdTax" class="hero-bd-val">0 円</span></div>
-              <div class="hero-bd-item"><span class="hero-bd-label" style="display:inline-flex;align-items:center;gap:4px;">消費税納税見込み（別枠 <button type="button" class="tax-info-btn" data-open-consumption-note title="別枠の意味" aria-label="別枠の意味" style="width:20px;height:20px;font-size:0.72rem;">💡</button>）</span><span id="nextBdConsumptionTax" class="hero-bd-val">0 円</span></div>
+              <div class="hero-bd-item"><span class="hero-bd-label" style="display:inline-flex;align-items:center;gap:4px;">消費税納税見込み（別枠）<button type="button" class="tax-info-btn" data-open-consumption-note title="別枠の意味" aria-label="別枠の意味" style="width:20px;height:20px;font-size:0.72rem;">💡</button></span><span id="nextBdConsumptionTax" class="hero-bd-val">0 円</span></div>
               <div class="hero-bd-item"><span class="hero-bd-label">源泉徴収見込み / 還付目安</span><span id="nextBdWithholding" class="hero-bd-val">0円 / 0円</span></div>
               <div class="hero-bd-item"><span class="hero-bd-label">課税所得見込み</span><span id="nextBdTaxable" class="hero-bd-val">0 円</span></div>
             </div>
@@ -1456,6 +1456,7 @@
         <ul>
           <li>本アプリの金額は、入力された売上・経費・設定をもとにした<strong>概算シミュレーション</strong>です。</li>
           <li>住民税・国保の料率や上限、控除、青色申告要件、特例、自治体ごとのルールは反映しきれないため、実際の納税額や手残りとズレます。</li>
+          <li><strong>消費税・源泉徴収</strong>は、入力された<strong>売上からの予測（概算）</strong>です。実際のインボイス・課税取引区分・源泉対象案件の金額とは異なる場合があります。</li>
           <li>確定申告や資金繰りの最終判断は、税理士・自治体・公式案内をご確認ください。</li>
           <li><strong>免責事項</strong>：本アプリの利用および算出結果によって生じるいかなる損害・トラブルについても、一切の責任を負いません。</li>
         </ul>
@@ -1515,6 +1516,8 @@
         <button type="button" class="qa-chip" data-q="住民税を下げるにはどうしたらいい？">住民税を下げる方法</button>
         <button type="button" class="qa-chip" data-q="経費を増やすと得？損？">経費を増やすと得？</button>
         <button type="button" class="qa-chip" data-q="今の控除で足りてないものは？">控除のチェック</button>
+        <button type="button" class="qa-chip" data-q="源泉徴収と還付の仕組みを教えて">源泉徴収と還付</button>
+        <button type="button" class="qa-chip" data-q="消費税の見込み額はどう計算してる？">消費税の見込み</button>
       </div>
       <div class="qa-input-row">
         <input id="qaInput" type="text" placeholder="例：来年の国保が高くなる理由は？" />
@@ -1908,10 +1911,12 @@
       const consumptionTax = Math.max(0, Number(data.consumptionTax) || 0);
       const withholding = Math.max(0, Number(data.withholding) || 0);
       const withholdingNet = Math.max(0, data.incomeTax - withholding);
-      const denom = Math.max(1, data.sales, barCash + data.expense + data.incomeTax + data.resident + data.health + data.pension + consumptionTax);
+      const prepaidUsed = Math.min(data.incomeTax, withholding);
+      const barIncomeTax = withholding > 0 ? prepaidUsed : data.incomeTax;
+      const denom = Math.max(1, data.sales, barCash + data.expense + barIncomeTax + withholdingNet + data.resident + data.health + data.pension + consumptionTax);
       document.getElementById(prefix + "SegCash").style.width = `${(barCash / denom) * 100}%`;
       document.getElementById(prefix + "SegExpense").style.width = `${(data.expense / denom) * 100}%`;
-      document.getElementById(prefix + "SegIncomeTax").style.width = `${(data.incomeTax / denom) * 100}%`;
+      document.getElementById(prefix + "SegIncomeTax").style.width = `${(barIncomeTax / denom) * 100}%`;
       document.getElementById(prefix + "SegResident").style.width = `${(data.resident / denom) * 100}%`;
       document.getElementById(prefix + "SegHealth").style.width = `${(data.health / denom) * 100}%`;
       document.getElementById(prefix + "SegPension").style.width = `${(data.pension / denom) * 100}%`;
@@ -1928,13 +1933,12 @@
       document.getElementById(prefix + "LegPension").textContent = fmt(data.pension);
       const legW = document.getElementById(prefix + "LegWithholdingNet");
       if (legW) {
-        const diff = data.incomeTax - withholding;
         if (withholding <= 0) {
           legW.textContent = fmt(data.incomeTax);
-        } else if (diff < 0) {
-          legW.textContent = `還付 +${Math.round(Math.abs(diff)).toLocaleString("ja-JP")}円`;
         } else {
-          legW.textContent = fmt(diff);
+          const refund = Math.max(0, withholding - data.incomeTax);
+          const netPaid = Math.max(0, withholding - refund);
+          legW.textContent = fmt(netPaid);
         }
       }
       const legC = document.getElementById(prefix + "LegConsumptionTax");
@@ -2606,6 +2610,35 @@
         `・設定の控除合計：${fmt(state.deductionTotal)}\n` +
         `・国保＋国民年金（社会保険料控除・自動反映）：${fmt(cur.health + pensionYear)}\n\n` +
         `■ まだ未入力／確認おすすめの項目\n${missingText}`;
+    }
+
+    if (/源泉|還付|前払/.test(q)) {
+      const diff = cur.incomeTax - cur.withholding;
+      const settleLine = cur.withholding <= 0
+        ? "・現在は「設定」で源泉徴収の自動予測がOFFのため 0 円になっています。"
+        : (diff < 0
+          ? `・前払い分の方が多いため、確定申告で **約 ${fmt(Math.abs(diff))} が戻る（過払い分の返金）** 見込みです。`
+          : `・確定申告時に、追加で **約 ${fmt(diff)} を支払う** 見込みです。`);
+      return `【源泉徴収と還付のしくみ】\n` +
+        `源泉徴収は「報酬をもらう時に先に天引きして前払いしている所得税」です。\n\n` +
+        `■ あなたの数値（売上からの予測）\n` +
+        `・本来の所得税見込み：${fmt(cur.incomeTax)}\n` +
+        `・源泉徴収（前払い）見込み：${fmt(cur.withholding)}\n` +
+        settleLine +
+        `\n\n例：50万円を先に源泉徴収されて、還付が30万円あった場合は「儲かった」のではなく、**実際の所得税負担は差し引き20万円**だったという意味になります。`;
+    }
+
+    if (/消費税|2割|簡易課税|免税|別枠/.test(q)) {
+      const modeLabel = state.consumptionTaxMode === "2wari"
+        ? "2割特例（税込売上の約1.8%）"
+        : (state.consumptionTaxMode === "simplified5" ? "簡易課税・第5種目安（約4.5%）" : "免税事業者（0円）");
+      return `【消費税の見込み額（売上からの予測）】\n` +
+        `・現在の設定：${modeLabel}\n` +
+        `・今年の消費税納税見込み（別枠）：${fmt(cur.consumptionTax)}\n` +
+        `・来年の消費税納税見込み（別枠）：${fmt(next.consumptionTax)}\n\n` +
+        `■ ポイント\n` +
+        `・「別枠」は、所得税・住民税・国保・国民年金の合計には混ぜずに分けて表示しているという意味です。\n` +
+        `・一番上の「年間見込みの手残り」からは、この消費税額も差し引かれています。`;
     }
 
     return `【あなたの数値サマリー】\n` +
