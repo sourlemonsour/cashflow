@@ -54,8 +54,8 @@
 
     header {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
+      flex-direction: column;
+      align-items: stretch;
       gap: 10px;
       margin-bottom: 14px;
     }
@@ -64,6 +64,7 @@
       align-items: center;
       gap: 10px;
       user-select: none;
+      white-space: nowrap;
     }
     .brand-mark {
       width: 28px;
@@ -79,12 +80,14 @@
       align-items: baseline;
       gap: 6px;
       line-height: 1.1;
+      white-space: nowrap;
     }
     .brand-title {
-      font-size: 2rem;
+      font-size: 1.9rem;
       font-weight: 800;
       letter-spacing: -0.02em;
       color: #0f172a;
+      white-space: nowrap;
     }
     .brand-tag {
       font-size: 0.7rem;
@@ -95,12 +98,40 @@
       padding: 2px 7px;
       border-radius: 6px;
       transform: translateY(-1px);
+      white-space: nowrap;
     }
     .header-actions {
-      display: flex;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 8px;
+      width: 100%;
+    }
+    .nav-btn {
+      width: 100%;
+      min-height: 42px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      background: rgba(255, 255, 255, 0.92);
+      color: #0f172a;
+      font-size: 0.84rem;
+      font-weight: 700;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      box-shadow: var(--shadow);
+      display: inline-flex;
       align-items: center;
-      flex-shrink: 0;
+      justify-content: center;
+      text-align: center;
+    }
+    .nav-btn:active {
+      transform: scale(0.98);
+    }
+    @media (max-width: 420px) {
+      .brand-title { font-size: 1.65rem; }
+      .nav-btn { font-size: 0.78rem; padding: 8px 6px; }
     }
 
     button {
@@ -818,9 +849,9 @@
         </div>
       </div>
       <div class="header-actions">
-        <button id="openManualBtn" type="button" class="icon-btn" title="取説・ご注意" aria-label="取説・ご注意">📖</button>
-        <button id="openMonthsBtn" type="button" class="icon-btn" title="毎月の売上・経費" aria-label="毎月の売上・経費">🗓️</button>
-        <button id="openSettingsBtn" type="button" class="icon-btn" title="設定" aria-label="設定">⚙️</button>
+        <button id="openManualBtn" type="button" class="nav-btn">このアプリの説明</button>
+        <button id="openMonthsBtn" type="button" class="nav-btn">売上・経費の入力</button>
+        <button id="openSettingsBtn" type="button" class="nav-btn">設定</button>
       </div>
     </header>
 
@@ -845,7 +876,7 @@
         <!-- 1枚目：今年の着地見込み -->
         <div class="swipe-panel">
           <div class="hero-box">
-                        <div class="hero-top">
+            <div class="hero-top">
               <div>
                 <span class="hero-pill">📅 今年（確定支出・現金ベース）</span>
                 <div class="hero-label">年間見込み「今年の手残り」</div>
@@ -937,7 +968,7 @@
         <!-- 2枚目：来年の着地見込み -->
         <div class="swipe-panel">
           <div class="hero-box next-mode">
-                        <div class="hero-top">
+            <div class="hero-top">
               <div>
                 <span class="hero-pill">⏭ 来年（翌年反映ベース）</span>
                 <div class="hero-label">年間見込み「来年の手残り」</div>
@@ -1302,17 +1333,18 @@
           <li>本アプリの金額は、入力された売上・経費・設定をもとにした<strong>概算シミュレーション</strong>です。</li>
           <li>住民税・国保の料率や上限、控除、青色申告要件、特例、自治体ごとのルールは反映しきれないため、実際の納税額や手残りとズレます。</li>
           <li>確定申告や資金繰りの最終判断は、税理士・自治体・公式案内をご確認ください。</li>
+          <li><strong>免責事項</strong>：本アプリの利用および算出結果によって生じるいかなる損害・トラブルについても、一切の責任を負いません。</li>
         </ul>
       </div>
 
       <div class="manual-section">
-        <h3>🧭 基本の使い方</h3>
+        <h3>🧭 使うまでの順番</h3>
         <ul>
-          <li><strong>今年 / 来年の切替</strong>：横スワイプ、または「来年へ → / ← 今年へ」ボタンで切り替えます。</li>
-          <li><strong>🗓️ 毎月の売上・経費</strong>：月ごとの売上・経費を入力します（初期状態は0円、年金も0円スタート）。</li>
-          <li><strong>⚙️ 設定</strong>：住民税・国保の年額、国民年金、控除、申告区分、来年見込みの前提を設定します。</li>
-          <li><strong>⚡ / 🧪 おためし</strong>：＋0円・＋5万円・＋10万円・＋30万円や自由入力で、追加経費の目安を確認できます。</li>
-          <li><strong>💡 経費率の目安チェック（平均比較）</strong>：業種プルダウンで目安を切り替えられます。</li>
+          <li><strong>① まずは「⚙️ 設定」から必要な項目を入力</strong>：住民税・国保の年額、国民年金（初期値は0円）、控除、申告区分、来年見込みの前提を入れます。</li>
+          <li><strong>② 「🗓️ 毎月の売上と経費」を入力</strong>：月ごとの売上・経費を入れます（最初は0円スタート。1ヶ月分だけでもOKです）。</li>
+          <li><strong>③ 今年 / 来年を見比べる</strong>：横スワイプ、または「来年へ → / ← 今年へ」ボタンで切り替えます。</li>
+          <li><strong>④ 「⚡ / 🧪 おためし」で追加経費をチェック</strong>：＋0円・＋5万円・＋10万円・＋30万円や自由入力で、手残りや注意表示を確認します。</li>
+          <li><strong>⑤ 「💡 経費率の目安チェック（平均比較）」で確認</strong>：業種プルダウンで目安を切り替え、使い過ぎになっていないか見ます。</li>
         </ul>
       </div>
 
@@ -1322,6 +1354,7 @@
           <li><strong>自動保存（localStorage）</strong>：お使いのブラウザ内に保存されます。アプリ自体から外部サーバーへ送信する仕組みはありません。</li>
           <li><strong>JSON保存 / CSV書き出し</strong>：端末側でファイルを生成してダウンロードします（端末フォルダへ自動上書き保存はしません）。</li>
           <li><strong>流出リスクを減らすコツ</strong>：iCloud Drive・Google Driveなどのクラウド同期フォルダにJSONを置きっぱなしにしない、共有端末で使わない、チャットやメールへの誤添付に注意する、が安心です。</li>
+          <li><strong>責任範囲について</strong>：保存データの消失・破損・流出や、本アプリを使用して起こる一切の事柄について、責任を負いません。</li>
         </ul>
       </div>
 
@@ -2010,7 +2043,7 @@
     document.getElementById("closeMonthsBtn").addEventListener("click", () => monthsModal.classList.remove("open"));
     document.getElementById("doneMonthsBtn").addEventListener("click", () => monthsModal.classList.remove("open"));
 
-        const manualModal = document.getElementById("manualModal");
+    const manualModal = document.getElementById("manualModal");
     document.getElementById("openManualBtn").addEventListener("click", () => manualModal.classList.add("open"));
     document.getElementById("closeManualBtn").addEventListener("click", () => manualModal.classList.remove("open"));
     document.getElementById("doneManualBtn").addEventListener("click", () => manualModal.classList.remove("open"));
@@ -2145,7 +2178,7 @@
       lines.push([`${y}年`, "年間見込み売上", Math.round(cur.sales), "", ""].join(","));
       lines.push([`${y}年`, "年間見込み経費", Math.round(cur.expense), "", ""].join(","));
       lines.push([`${y}年`, "今年の手残り見込み", Math.round(cur.netCash), "", ""].join(","));
-      const bom = "﻿";
+      const bom = "\uFEFF";
       const blob = new Blob([bom + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
