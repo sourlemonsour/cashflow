@@ -39,6 +39,8 @@
       --bar-resident: #8b5cf6;
       --bar-health: #3b82f6;
       --bar-pension: #ec4899;
+      --bar-withholding-net: #06b6d4;
+      --bar-consumption-tax: #ef4444;
     }
 
     * { box-sizing: border-box; }
@@ -627,6 +629,8 @@
     .seg-resident { background: var(--bar-resident); transition: width 0.2s ease; }
     .seg-health { background: var(--bar-health); transition: width 0.2s ease; }
     .seg-pension { background: var(--bar-pension); transition: width 0.2s ease; }
+    .seg-withholding-net { background: var(--bar-withholding-net); transition: width 0.2s ease; }
+    .seg-consumption-tax { background: var(--bar-consumption-tax); transition: width 0.2s ease; }
 
     .legend-grid {
       display: grid;
@@ -969,8 +973,8 @@
                 </div>
               </div>
               <div class="hero-bd-item"><span class="hero-bd-label">今年払う税等</span><span id="curBdTax" class="hero-bd-val">0 円</span></div>
-              <div class="hero-bd-item"><span class="hero-bd-label">消費税納税見込み（別枠）</span><span id="curBdConsumptionTax" class="hero-bd-val">0 円</span></div>
-              <div class="hero-bd-item"><span class="hero-bd-label">源泉徴収見込み / 申告精算</span><span id="curBdWithholding" class="hero-bd-val">0 円</span></div>
+              <div class="hero-bd-item"><span class="hero-bd-label" style="display:inline-flex;align-items:center;gap:4px;">消費税納税見込み（別枠 <button type="button" class="tax-info-btn" data-open-consumption-note title="別枠の意味" aria-label="別枠の意味" style="width:20px;height:20px;font-size:0.72rem;">💡</button>）</span><span id="curBdConsumptionTax" class="hero-bd-val">0 円</span></div>
+              <div class="hero-bd-item"><span class="hero-bd-label">源泉徴収見込み / 還付目安</span><span id="curBdWithholding" class="hero-bd-val">0円 / 0円</span></div>
               <div class="hero-bd-item"><span class="hero-bd-label">課税所得見込み</span><span id="curBdTaxable" class="hero-bd-val">0 円</span></div>
             </div>
             <div class="hero-tax-box">
@@ -994,6 +998,8 @@
               <div id="curSegResident" class="seg-resident" style="width:0%"></div>
               <div id="curSegHealth" class="seg-health" style="width:0%"></div>
               <div id="curSegPension" class="seg-pension" style="width:0%"></div>
+              <div id="curSegWithholdingNet" class="seg-withholding-net" style="width:0%"></div>
+              <div id="curSegConsumptionTax" class="seg-consumption-tax" style="width:0%"></div>
             </div>
             <div class="legend-grid">
               <div class="legend-item"><span class="dot" style="background:var(--bar-cash)"></span><div><div class="sim-label">今年の手残り</div><strong id="curLegCash">0 円</strong></div></div>
@@ -1002,6 +1008,8 @@
               <div class="legend-item"><span class="dot" style="background:var(--bar-resident)"></span><div><div class="sim-label">住民税(今年払う)</div><strong id="curLegResident">0 円</strong></div></div>
               <div class="legend-item"><span class="dot" style="background:var(--bar-health)"></span><div><div class="sim-label">国保(今年払う)</div><strong id="curLegHealth">0 円</strong></div></div>
               <div class="legend-item"><span class="dot" style="background:var(--bar-pension)"></span><div><div class="sim-label">国民年金</div><strong id="curLegPension">0 円</strong></div></div>
+              <div class="legend-item"><span class="dot" style="background:var(--bar-withholding-net)"></span><div><div class="sim-label">源泉差引支払額</div><strong id="curLegWithholdingNet">0 円</strong></div></div>
+              <div class="legend-item"><span class="dot" style="background:var(--bar-consumption-tax)"></span><div><div class="sim-label">消費税(支払見込み)</div><strong id="curLegConsumptionTax">0 円</strong></div></div>
             </div>
           </div>
 
@@ -1064,8 +1072,8 @@
                 </div>
               </div>
               <div class="hero-bd-item"><span class="hero-bd-label">翌年払う税等</span><span id="nextBdTax" class="hero-bd-val">0 円</span></div>
-              <div class="hero-bd-item"><span class="hero-bd-label">消費税納税見込み（別枠）</span><span id="nextBdConsumptionTax" class="hero-bd-val">0 円</span></div>
-              <div class="hero-bd-item"><span class="hero-bd-label">源泉徴収見込み / 申告精算</span><span id="nextBdWithholding" class="hero-bd-val">0 円</span></div>
+              <div class="hero-bd-item"><span class="hero-bd-label" style="display:inline-flex;align-items:center;gap:4px;">消費税納税見込み（別枠 <button type="button" class="tax-info-btn" data-open-consumption-note title="別枠の意味" aria-label="別枠の意味" style="width:20px;height:20px;font-size:0.72rem;">💡</button>）</span><span id="nextBdConsumptionTax" class="hero-bd-val">0 円</span></div>
+              <div class="hero-bd-item"><span class="hero-bd-label">源泉徴収見込み / 還付目安</span><span id="nextBdWithholding" class="hero-bd-val">0円 / 0円</span></div>
               <div class="hero-bd-item"><span class="hero-bd-label">課税所得見込み</span><span id="nextBdTaxable" class="hero-bd-val">0 円</span></div>
             </div>
             <div class="hero-tax-box">
@@ -1089,6 +1097,8 @@
               <div id="nextSegResident" class="seg-resident" style="width:0%"></div>
               <div id="nextSegHealth" class="seg-health" style="width:0%"></div>
               <div id="nextSegPension" class="seg-pension" style="width:0%"></div>
+              <div id="nextSegWithholdingNet" class="seg-withholding-net" style="width:0%"></div>
+              <div id="nextSegConsumptionTax" class="seg-consumption-tax" style="width:0%"></div>
             </div>
             <div class="legend-grid">
               <div class="legend-item"><span class="dot" style="background:var(--bar-cash)"></span><div><div class="sim-label">来年の手残り</div><strong id="nextLegCash">0 円</strong></div></div>
@@ -1097,6 +1107,8 @@
               <div class="legend-item"><span class="dot" style="background:var(--bar-resident)"></span><div><div class="sim-label">住民税(今年所得分)</div><strong id="nextLegResident">0 円</strong></div></div>
               <div class="legend-item"><span class="dot" style="background:var(--bar-health)"></span><div><div class="sim-label">国保(今年所得分)</div><strong id="nextLegHealth">0 円</strong></div></div>
               <div class="legend-item"><span class="dot" style="background:var(--bar-pension)"></span><div><div class="sim-label">国民年金</div><strong id="nextLegPension">0 円</strong></div></div>
+              <div class="legend-item"><span class="dot" style="background:var(--bar-withholding-net)"></span><div><div class="sim-label">源泉差引支払額</div><strong id="nextLegWithholdingNet">0 円</strong></div></div>
+              <div class="legend-item"><span class="dot" style="background:var(--bar-consumption-tax)"></span><div><div class="sim-label">消費税(支払見込み)</div><strong id="nextLegConsumptionTax">0 円</strong></div></div>
             </div>
           </div>
 
@@ -1519,6 +1531,29 @@
     </div>
   </div>
 
+  <!-- モーダル8：消費税（別枠）の解説 -->
+  <div id="consumptionNoteModal" class="modal-backdrop">
+    <div class="modal" style="max-width: 480px;">
+      <div class="modal-header">
+        <h2>💡 消費税納税見込み（別枠）とは？</h2>
+        <button id="closeConsumptionNoteBtn" type="button">✕</button>
+      </div>
+      <div class="super-note" style="margin-bottom:0;">
+        <p style="margin-bottom:8px;">
+          <strong>（別枠）</strong>とは、上の「今年/翌年払う税等（所得税＋住民税＋国保＋国民年金）」の合計には<strong>含めず、別に計算して表示している</strong>という意味です。
+        </p>
+        <ul style="margin:0;padding-left:18px;font-size:0.84rem;line-height:1.6;">
+          <li>消費税は「お客様から預かった税金から納めるもの」で、所得税などとは性質が異なるため分けて表示しています。</li>
+          <li>一番上の<strong>「年間見込みの手残り」</strong>の計算では、消費税の納税見込み額もきちんと差し引かれています。</li>
+          <li>免税事業者の設定なら 0 円になります。</li>
+        </ul>
+      </div>
+      <div class="modal-actions">
+        <button id="doneConsumptionNoteBtn" type="button" class="primary">とじる</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const STORAGE_KEY = "cashflow_swipe_data";
     const LEGACY_KEYS = ["cashflow_swipe_v31", "cashflow_swipe_v30", "cashflow_swipe_v29", "cashflow_swipe_v28", "cashflow_swipe_v27"];
@@ -1651,9 +1686,10 @@
 
     function formatSettlement(incomeTax, withholding) {
       const diff = incomeTax - withholding;
-      if (withholding <= 0) return `源泉 0 円`;
-      if (diff < 0) return `源泉 ${fmt(withholding)}（還付目安 +${fmt(Math.abs(diff))}）`;
-      return `源泉 ${fmt(withholding)}（追加目安 −${fmt(diff)}）`;
+      const wStr = Math.round(withholding).toLocaleString("ja-JP") + "円";
+      if (withholding <= 0) return `0円 / 0円`;
+      if (diff < 0) return `${wStr} / +${Math.round(Math.abs(diff)).toLocaleString("ja-JP")}円`;
+      return `${wStr} / -${Math.round(diff).toLocaleString("ja-JP")}円`;
     }
 
     function calcIncomeTax(taxable) {
@@ -1869,13 +1905,20 @@
 
     function setBar(prefix, data) {
       const barCash = Math.max(0, data.netCash);
-      const denom = Math.max(1, data.sales, barCash + data.expense + data.incomeTax + data.resident + data.health + data.pension);
+      const consumptionTax = Math.max(0, Number(data.consumptionTax) || 0);
+      const withholding = Math.max(0, Number(data.withholding) || 0);
+      const withholdingNet = Math.max(0, data.incomeTax - withholding);
+      const denom = Math.max(1, data.sales, barCash + data.expense + data.incomeTax + data.resident + data.health + data.pension + consumptionTax);
       document.getElementById(prefix + "SegCash").style.width = `${(barCash / denom) * 100}%`;
       document.getElementById(prefix + "SegExpense").style.width = `${(data.expense / denom) * 100}%`;
       document.getElementById(prefix + "SegIncomeTax").style.width = `${(data.incomeTax / denom) * 100}%`;
       document.getElementById(prefix + "SegResident").style.width = `${(data.resident / denom) * 100}%`;
       document.getElementById(prefix + "SegHealth").style.width = `${(data.health / denom) * 100}%`;
       document.getElementById(prefix + "SegPension").style.width = `${(data.pension / denom) * 100}%`;
+      const segW = document.getElementById(prefix + "SegWithholdingNet");
+      if (segW) segW.style.width = `${(withholdingNet / denom) * 100}%`;
+      const segC = document.getElementById(prefix + "SegConsumptionTax");
+      if (segC) segC.style.width = `${(consumptionTax / denom) * 100}%`;
 
       document.getElementById(prefix + "LegCash").textContent = fmt(data.netCash);
       document.getElementById(prefix + "LegExpense").textContent = fmt(data.expense);
@@ -1883,6 +1926,19 @@
       document.getElementById(prefix + "LegResident").textContent = fmt(data.resident);
       document.getElementById(prefix + "LegHealth").textContent = fmt(data.health);
       document.getElementById(prefix + "LegPension").textContent = fmt(data.pension);
+      const legW = document.getElementById(prefix + "LegWithholdingNet");
+      if (legW) {
+        const diff = data.incomeTax - withholding;
+        if (withholding <= 0) {
+          legW.textContent = fmt(data.incomeTax);
+        } else if (diff < 0) {
+          legW.textContent = `還付 +${Math.round(Math.abs(diff)).toLocaleString("ja-JP")}円`;
+        } else {
+          legW.textContent = fmt(diff);
+        }
+      }
+      const legC = document.getElementById(prefix + "LegConsumptionTax");
+      if (legC) legC.textContent = fmt(consumptionTax);
     }
 
     function updateAll() {
@@ -1953,6 +2009,8 @@
         resident: cur.resident,
         health: cur.health,
         pension: cur.pension,
+        consumptionTax: cur.consumptionTax,
+        withholding: cur.withholding,
         netCash: curNetCashSim
       };
       setBar("cur", curBarData);
@@ -2230,6 +2288,16 @@
     });
     document.getElementById("closeExpenseRatioBtn").addEventListener("click", () => expenseRatioModal.classList.remove("open"));
     document.getElementById("doneExpenseRatioBtn").addEventListener("click", () => expenseRatioModal.classList.remove("open"));
+
+    const consumptionNoteModal = document.getElementById("consumptionNoteModal");
+    document.querySelectorAll("[data-open-consumption-note]").forEach(btn => {
+      btn.addEventListener("click", () => consumptionNoteModal.classList.add("open"));
+    });
+    document.getElementById("closeConsumptionNoteBtn").addEventListener("click", () => consumptionNoteModal.classList.remove("open"));
+    document.getElementById("doneConsumptionNoteBtn").addEventListener("click", () => consumptionNoteModal.classList.remove("open"));
+    consumptionNoteModal.addEventListener("click", e => {
+      if (e.target === consumptionNoteModal) consumptionNoteModal.classList.remove("open");
+    });
 
     document.querySelectorAll("[data-open-super-note]").forEach(btn => {
       btn.addEventListener("click", () => superNoteModal.classList.add("open"));
