@@ -1932,7 +1932,7 @@
         const wVisual = hasWithholding ? withholding : 0;
         segW.style.width = pct(wVisual);
         segW.title = hasWithholding
-          ? `源泉徴収見込み ${fmt(withholding)}（差引 ${fmt(incomeTax - withholding)}）`
+          ? `源泉徴収見込み ${fmt(withholding)} − 還付目安 ${fmt(Math.max(0, withholding - incomeTax))} = ${fmt(withholding - Math.max(0, withholding - incomeTax))}`
           : "源泉徴収（OFF）";
       }
 
@@ -1954,10 +1954,12 @@
         if (!hasWithholding) {
           legW.textContent = "0 円（OFF）";
         } else {
-          const diff = incomeTax - withholding;
-          legW.textContent = diff < 0
-            ? `還付 +${fmt(Math.abs(diff))}（差引 ${fmt(diff)}）`
-            : `差引 ${fmt(diff)}`;
+          const refundEst = Math.max(0, withholding - incomeTax);
+          const netPayment = withholding - refundEst;
+          legW.textContent = fmt(netPayment);
+          legW.title = refundEst > 0
+            ? `源泉徴収見込み ${fmt(withholding)} − 還付目安 ${fmt(refundEst)} = ${fmt(netPayment)}`
+            : `源泉徴収見込み ${fmt(withholding)} − 還付目安 0 円 = ${fmt(netPayment)}`;
         }
       }
       const legC = document.getElementById(prefix + "LegConsumptionTax");
