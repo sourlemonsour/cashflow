@@ -309,6 +309,36 @@
     }
     .hero-label { font-size: 0.84rem; font-weight: 700; margin-bottom: 2px; white-space: nowrap; }
     .hero-amount { font-size: 2.05rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
+    .hero-amount.is-negative, .sim-val.is-negative { color: #b91c1c; }
+    .cash-warning-banner {
+      position: relative;
+      z-index: 1;
+      display: none;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #fef2f2;
+      border: 1.5px solid #ef4444;
+      color: #991b1b;
+      font-size: 0.78rem;
+      font-weight: 700;
+      line-height: 1.45;
+    }
+    .cash-warning-banner.show { display: flex; }
+    .sim-warning-banner {
+      display: none;
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: #fef2f2;
+      border: 1px solid #f87171;
+      color: #991b1b;
+      font-size: 0.78rem;
+      font-weight: 700;
+      line-height: 1.45;
+    }
+    .sim-warning-banner.show { display: block; }
     .hero-tax-box {
       position: relative;
       z-index: 1;
@@ -797,6 +827,7 @@
                 <div id="curHeroCash" class="hero-amount">0 円</div>
               </div>
             </div>
+            <div id="curCashWarning" class="cash-warning-banner" role="alert">⚠️ <span id="curCashWarningText"></span></div>
             <div class="hero-breakdown">
               <div class="hero-bd-item"><span class="hero-bd-label">見込み売上</span><span id="curBdSales" class="hero-bd-val">0 円</span></div>
               <div class="hero-bd-item">
@@ -874,6 +905,7 @@
                 <div id="curSimAfterCash" class="sim-val">0 円</div>
               </div>
             </div>
+            <div id="curSimWarning" class="sim-warning-banner" role="alert"></div>
           </div>
         </div>
 
@@ -887,6 +919,7 @@
                 <div id="nextHeroCash" class="hero-amount">0 円</div>
               </div>
             </div>
+            <div id="nextCashWarning" class="cash-warning-banner" role="alert">⚠️ <span id="nextCashWarningText"></span></div>
             <div class="hero-breakdown">
               <div class="hero-bd-item"><span class="hero-bd-label">見込み売上</span><span id="nextBdSales" class="hero-bd-val">0 円</span></div>
               <div class="hero-bd-item">
@@ -961,6 +994,7 @@
                 <div id="simAfterCash" class="sim-val">0 円</div>
               </div>
             </div>
+            <div id="nextSimWarning" class="sim-warning-banner" role="alert"></div>
           </div>
         </div>
       </div>
@@ -998,8 +1032,8 @@
           </div>
           <div class="field">
             <label for="nationalPensionMonthly">国民年金（月額・円）</label>
-            <input id="nationalPensionMonthly" type="number" min="0" step="100" placeholder="0" value="17500" />
-            <div id="pensionHelp" class="help">年額換算：210,000 円</div>
+            <input id="nationalPensionMonthly" type="number" min="0" step="100" placeholder="0" value="0" />
+            <div id="pensionHelp" class="help">年額換算：0 円</div>
           </div>
           <div class="field">
             <label for="filingType">申告区分（青色 / 白色）</label>
@@ -1247,7 +1281,7 @@
         isFlipped: false,
         fixedResidentTaxYear: 0,
         fixedHealthInsYear: 0,
-        nationalPensionMonthly: 17500,
+        nationalPensionMonthly: 0,
         filingType: "blue65",
         basicDeduction: 480000,
         idecoDeduction: 0,
@@ -1568,7 +1602,24 @@
 
       // 表面：今年
       const cur = computeCurrent();
-      document.getElementById("curHeroCash").textContent = fmt(cur.netCash);
+      const curHeroEl = document.getElementById("curHeroCash");
+      curHeroEl.textContent = fmt(cur.netCash);
+      curHeroEl.classList.toggle("is-negative", cur.netCash < 0);
+      const curWarnEl = document.getElementById("curCashWarning");
+      const curWarnText = document.getElementById("curCashWarningText");
+      const curOperatingDeficit = cur.sales > 0 && (cur.sales - cur.expense) < 0;
+      if (cur.netCash < 0 || curOperatingDeficit) {
+        curWarnEl.classList.add("show");
+        if (curOperatingDeficit && cur.netCash < 0) {
+          curWarnText.textContent = `経費が売上を上回り（赤字 ${fmt(cur.sales - cur.expense)}）、税等込みで手残りもマイナス（${fmt(cur.netCash)}）です。`;
+        } else if (curOperatingDeficit) {
+          curWarnText.textContent = `経費が売上を上回っています（赤字 ${fmt(cur.sales - cur.expense)}）。追加支出は控えめにしてください。`;
+        } else {
+          curWarnText.textContent = `税・社会保険料を含めると今年の手残りがマイナス（${fmt(cur.netCash)}）です。資金繰りをご確認ください。`;
+        }
+      } else {
+        curWarnEl.classList.remove("show");
+      }
       document.getElementById("curBdSales").textContent = fmt(cur.sales);
       document.getElementById("curBdExpense").textContent = fmt(cur.expense);
       const curRatioPill = document.getElementById("curExpRatioPill");
@@ -1584,7 +1635,20 @@
       const curCashDiff = curNetCashSim - cur.netCash;
       document.getElementById("curSimTaxSaved").textContent = curSimAddExpense === 0 ? "0 円" : `−${fmt(curTaxSaved)}`;
       document.getElementById("curSimCashDiff").textContent = curCashDiff === 0 ? "0 円" : (curCashDiff > 0 ? `+${fmt(curCashDiff)}` : `−${fmt(Math.abs(curCashDiff))}`);
-      document.getElementById("curSimAfterCash").textContent = fmt(curNetCashSim);
+      const curSimAfterEl = document.getElementById("curSimAfterCash");
+      curSimAfterEl.textContent = fmt(curNetCashSim);
+      curSimAfterEl.classList.toggle("is-negative", curNetCashSim < 0);
+      const curSimWarn = document.getElementById("curSimWarning");
+      if (curSimAddExpense > 0 && curNetCashSim < 0) {
+        curSimWarn.textContent = `⚠️ この追加経費を入れると、今年の手残りがマイナス（${fmt(curNetCashSim)}）になります。手元資金の不足にご注意ください。`;
+        curSimWarn.classList.add("show");
+      } else if (cur.netCash >= 0 && curNetCashSim < 0) {
+        curSimWarn.textContent = `⚠️ 追加経費により手残りがプラスからマイナスへ転じます（${fmt(curNetCashSim)}）。`;
+        curSimWarn.classList.add("show");
+      } else {
+        curSimWarn.textContent = "";
+        curSimWarn.classList.remove("show");
+      }
       const curBarData = {
         sales: cur.sales,
         expense: curExpSim,
@@ -1603,7 +1667,24 @@
       const nextSaved = Math.max(0, nextBase.taxTotal - nextSim.taxTotal);
       const nextDiff = nextSim.netCash - nextBase.netCash;
 
-      document.getElementById("nextHeroCash").textContent = fmt(nextSim.netCash);
+      const nextHeroEl = document.getElementById("nextHeroCash");
+      nextHeroEl.textContent = fmt(nextSim.netCash);
+      nextHeroEl.classList.toggle("is-negative", nextSim.netCash < 0);
+      const nextWarnEl = document.getElementById("nextCashWarning");
+      const nextWarnText = document.getElementById("nextCashWarningText");
+      const nextOperatingDeficit = nextSim.sales > 0 && (nextSim.sales - nextSim.expense) < 0;
+      if (nextSim.netCash < 0 || nextOperatingDeficit) {
+        nextWarnEl.classList.add("show");
+        if (nextOperatingDeficit && nextSim.netCash < 0) {
+          nextWarnText.textContent = `想定経費が売上を上回り（赤字 ${fmt(nextSim.sales - nextSim.expense)}）、来年手残りもマイナス（${fmt(nextSim.netCash)}）です。`;
+        } else if (nextOperatingDeficit) {
+          nextWarnText.textContent = `想定経費が売上を上回っています（赤字 ${fmt(nextSim.sales - nextSim.expense)}）。`;
+        } else {
+          nextWarnText.textContent = `翌年反映の税・国保を含めると来年の手残りがマイナス（${fmt(nextSim.netCash)}）になります。`;
+        }
+      } else {
+        nextWarnEl.classList.remove("show");
+      }
       document.getElementById("nextBdSales").textContent = fmt(nextSim.sales);
       document.getElementById("nextBdExpense").textContent = fmt(nextSim.expense);
       const nextRatioPill = document.getElementById("nextExpRatioPill");
@@ -1623,7 +1704,20 @@
 
       document.getElementById("simTaxSaved").textContent = simAddExpense === 0 ? "0 円" : `−${fmt(nextSaved)}`;
       document.getElementById("simCashDiff").textContent = nextDiff === 0 ? "0 円" : (nextDiff > 0 ? `+${fmt(nextDiff)}` : `−${fmt(Math.abs(nextDiff))}`);
-      document.getElementById("simAfterCash").textContent = fmt(nextSim.netCash);
+      const nextSimAfterEl = document.getElementById("simAfterCash");
+      nextSimAfterEl.textContent = fmt(nextSim.netCash);
+      nextSimAfterEl.classList.toggle("is-negative", nextSim.netCash < 0);
+      const nextSimWarn = document.getElementById("nextSimWarning");
+      if (simAddExpense > 0 && nextSim.netCash < 0) {
+        nextSimWarn.textContent = `⚠️ この追加経費を入れると、来年の手残りがマイナス（${fmt(nextSim.netCash)}）になります。無理な支出は控えめが安心です。`;
+        nextSimWarn.classList.add("show");
+      } else if (nextBase.netCash >= 0 && nextSim.netCash < 0) {
+        nextSimWarn.textContent = `⚠️ 追加経費により来年の手残りがプラスからマイナスへ転じます（${fmt(nextSim.netCash)}）。`;
+        nextSimWarn.classList.add("show");
+      } else {
+        nextSimWarn.textContent = "";
+        nextSimWarn.classList.remove("show");
+      }
 
       const monthsSummaryEl = document.getElementById("monthsSummaryText");
       if (monthsSummaryEl) {
