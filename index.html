@@ -1106,6 +1106,9 @@
           <tr data-max="9999999999"><td>4,000万円以上</td><td class="num">45%</td><td class="num">4,796,000円</td></tr>
         </tbody>
       </table>
+      <div style="margin-top:10px;font-size:0.74rem;color:var(--muted);line-height:1.5;">
+        ※住民税（均等割・所得割）や国民健康保険の料率・上限額は自治体や年齢などで異なるため、本アプリの金額は概算です。
+      </div>
       <div class="modal-actions">
         <button id="doneSuperNoteBtn" type="button" class="primary">とじる</button>
       </div>
@@ -1144,28 +1147,36 @@
         <p id="expenseRatioText" style="margin:0 0 10px;color:#475569;line-height:1.55;">
           売上と経費を入力すると、一般的なフリーランス・個人事業主の経費率の目安（目安：20〜40%前後）と比べた判定を表示します。
         </p>
+        <div style="margin-bottom:10px;">
+          <div style="font-size:0.76rem;font-weight:700;color:#334155;margin-bottom:6px;">🏷️ 業種タイプで目安を切り替え</div>
+          <div id="industryPresetBtns" style="display:flex;flex-wrap:wrap;gap:6px;">
+            <button type="button" class="sim-btn" data-preset="general" style="font-size:0.75rem;padding:5px 10px;">標準 (20〜40%)</button>
+            <button type="button" class="sim-btn" data-preset="it" style="font-size:0.75rem;padding:5px 10px;">IT・制作・コンサル (15〜35%)</button>
+            <button type="button" class="sim-btn" data-preset="retail" style="font-size:0.75rem;padding:5px 10px;">物販・店舗・仕入あり (40〜70%)</button>
+          </div>
+        </div>
         <div style="border-top:1px dashed var(--border);padding-top:8px;">
           <div style="font-size:0.78rem;font-weight:700;color:#334155;margin-bottom:6px;">📊 判定の目安</div>
           <div style="display:flex;flex-direction:column;gap:5px;font-size:0.76rem;">
             <div data-ratio-tier="low" style="display:flex;justify-content:space-between;gap:8px;padding:6px 8px;border-radius:8px;background:#fff;border:1px solid var(--border);">
-              <span><strong>20%未満</strong>：まだ余裕あり</span>
+              <span id="tierLowLabel"><strong>20%未満</strong>：まだ余裕あり</span>
               <span style="color:#64748b;">必要なら使える</span>
             </div>
             <div data-ratio-tier="good" style="display:flex;justify-content:space-between;gap:8px;padding:6px 8px;border-radius:8px;background:#fff;border:1px solid var(--border);">
-              <span><strong>20〜40%</strong>：ちょうどいい水準</span>
+              <span id="tierGoodLabel"><strong>20〜40%</strong>：ちょうどいい水準</span>
               <span style="color:#64748b;">バランス良好</span>
             </div>
             <div data-ratio-tier="mid" style="display:flex;justify-content:space-between;gap:8px;padding:6px 8px;border-radius:8px;background:#fff;border:1px solid var(--border);">
-              <span><strong>40%超〜60%</strong>：やや使い過ぎ注意</span>
+              <span id="tierMidLabel"><strong>40%超〜60%</strong>：やや使い過ぎ注意</span>
               <span style="color:#64748b;">固定費見直し目安</span>
             </div>
             <div data-ratio-tier="high" style="display:flex;justify-content:space-between;gap:8px;padding:6px 8px;border-radius:8px;background:#fff;border:1px solid var(--border);">
-              <span><strong>60%超</strong>：使い過ぎ注意</span>
+              <span id="tierHighLabel"><strong>60%超</strong>：使い過ぎ注意</span>
               <span style="color:#64748b;">現金温存優先</span>
             </div>
           </div>
-          <div style="margin-top:6px;font-size:0.72rem;color:#64748b;">
-            ※業種で大きく変わります（IT・制作・コンサル系は15〜35%、仕入れや店舗がある業種は高めが一般的）。
+          <div id="industryNoteText" style="margin-top:6px;font-size:0.72rem;color:#64748b;">
+            ※業種で大きく変わります（上のボタンであなたの業種に近い基準へ切り替えられます）。
           </div>
         </div>
       </div>
@@ -1176,7 +1187,8 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "cashflow_swipe_v31";
+    const STORAGE_KEY = "cashflow_swipe_data";
+    const LEGACY_KEYS = ["cashflow_swipe_v31", "cashflow_swipe_v30", "cashflow_swipe_v29", "cashflow_swipe_v28", "cashflow_swipe_v27"];
     const TAX_BRACKETS = [
       { max: 1949000, rate: 0.05, deduction: 0 },
       { max: 3299000, rate: 0.10, deduction: 97500 },
@@ -1203,6 +1215,7 @@
         nextSalesGrowth: 0,
         nextExpenseRatio: 100,
         nextHealthRate: 10,
+        industryPreset: "general",
         months: Array.from({ length: 12 }, (_, i) => ({ month: i + 1, sales: 0, expense: 0 }))
       };
     }
@@ -1213,7 +1226,17 @@
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        let raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          for (const k of LEGACY_KEYS) {
+            const old = localStorage.getItem(k);
+            if (old) {
+              raw = old;
+              localStorage.setItem(STORAGE_KEY, old);
+              break;
+            }
+          }
+        }
         if (!raw) return defaultState();
         const parsed = JSON.parse(raw);
         if (!parsed.months || parsed.months.length !== 12) return defaultState();
@@ -1561,6 +1584,27 @@
       // 経費率の目安チェック（世の平均比較）
       const activeSales = state.isFlipped ? nextSim.sales : cur.sales;
       const activeExpense = state.isFlipped ? nextSim.expense : curExpSim;
+      const INDUSTRY_PRESETS = {
+        general: { label: "標準", low: 20, good: 40, mid: 60 },
+        it:      { label: "IT・制作・コンサル", low: 15, good: 35, mid: 55 },
+        retail:  { label: "物販・店舗・仕入あり", low: 40, good: 70, mid: 85 }
+      };
+      const presetKey = INDUSTRY_PRESETS[state.industryPreset] ? state.industryPreset : "general";
+      const preset = INDUSTRY_PRESETS[presetKey];
+      document.querySelectorAll("#industryPresetBtns .sim-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.preset === presetKey);
+      });
+      const tl = document.getElementById("tierLowLabel");
+      const tg = document.getElementById("tierGoodLabel");
+      const tm = document.getElementById("tierMidLabel");
+      const th = document.getElementById("tierHighLabel");
+      if (tl && tg && tm && th) {
+        tl.innerHTML = `<strong>${preset.low}%未満</strong>：まだ余裕あり`;
+        tg.innerHTML = `<strong>${preset.low}〜${preset.good}%</strong>：ちょうどいい水準`;
+        tm.innerHTML = `<strong>${preset.good}%超〜${preset.mid}%</strong>：やや使い過ぎ注意`;
+        th.innerHTML = `<strong>${preset.mid}%超</strong>：使い過ぎ注意`;
+      }
+
       const ratioBadge = document.getElementById("expenseRatioBadge");
       const ratioSummary = document.getElementById("expenseRatioSummary");
       const ratioText = document.getElementById("expenseRatioText");
@@ -1571,35 +1615,35 @@
           ratioBadge.style.background = "#e2e8f0";
           ratioBadge.style.color = "#334155";
           ratioSummary.textContent = "現在の経費率：—";
-          ratioText.textContent = "売上と経費を入力すると、一般的なフリーランス・個人事業主の経費率（目安：20〜40%前後）と比べた判定を表示します。";
+          ratioText.textContent = `売上と経費を入力すると、${preset.label}の目安（${preset.low}〜${preset.good}%前後）と比べた判定を表示します。`;
         } else {
           const ratio = (activeExpense / activeSales) * 100;
           const ratioStr = ratio.toFixed(1) + "%";
           ratioSummary.textContent = `現在の経費率：${ratioStr}（売上 ${fmt(activeSales)} に対して 経費 ${fmt(activeExpense)}）`;
-          if (ratio < 20) {
+          if (ratio < preset.low) {
             activeTier = "low";
             ratioBadge.textContent = "まだ余裕あり（必要なら使える）";
             ratioBadge.style.background = "#dbeafe";
             ratioBadge.style.color = "#1e40af";
-            ratioText.textContent = "一般的な目安（20〜40%前後）より低めです。仕事に必要なPC・機材・ソフト・学びへの投資があるなら、節税も兼ねて検討しやすい水準です。もちろん無理に使う必要はなく、手元現金を残す選択も正解です。";
-          } else if (ratio <= 40) {
+            ratioText.textContent = `${preset.label}の目安（${preset.low}〜${preset.good}%前後）より低めです。仕事に必要なPC・機材・ソフト・学びへの投資があるなら、節税も兼ねて検討しやすい水準です。もちろん無理に使う必要はなく、手元現金を残す選択も正解です。`;
+          } else if (ratio <= preset.good) {
             activeTier = "good";
             ratioBadge.textContent = "ちょうどいい水準";
             ratioBadge.style.background = "#d1fae5";
             ratioBadge.style.color = "#065f46";
-            ratioText.textContent = "一般的な個人事業主・フリーランスの目安（20〜40%前後）のど真ん中です。節税と手残り現金のバランスが取りやすい状態なので、あとは「本当に仕事に必要か」で判断すればOKです。";
-          } else if (ratio <= 60) {
+            ratioText.textContent = `${preset.label}の目安（${preset.low}〜${preset.good}%前後）のど真ん中です。節税と手残り現金のバランスが取りやすい状態なので、あとは「本当に仕事に必要か」で判断すればOKです。`;
+          } else if (ratio <= preset.mid) {
             activeTier = "mid";
             ratioBadge.textContent = "やや使い過ぎ注意";
             ratioBadge.style.background = "#fef3c7";
             ratioBadge.style.color = "#92400e";
-            ratioText.textContent = "一般的な目安よりやや高めです（仕入れや外注・家賃が多い業種なら自然な範囲）。節税目的の追加出費はいったん控えて、効果の薄い固定費がないか見直してみるのがおすすめです。";
+            ratioText.textContent = `${preset.label}の目安よりやや高めです。節税目的の追加出費はいったん控えて、効果の薄い固定費がないか見直してみるのがおすすめです。`;
           } else {
             activeTier = "high";
             ratioBadge.textContent = "使い過ぎ注意";
             ratioBadge.style.background = "#fee2e2";
             ratioBadge.style.color = "#991b1b";
-            ratioText.textContent = "売上の6割以上が経費になっています。開業直後や大型設備の購入、原価の高い業種でなければ、手元の現金が残りにくい状態です。節税のための支出は避け、現金温存を最優先にしましょう。";
+            ratioText.textContent = `${preset.label}の目安を大きく上回っています。開業直後や大型設備の購入などでなければ、手元の現金が残りにくい状態です。節税のための支出は避け、現金温存を最優先にしましょう。`;
           }
         }
         document.querySelectorAll("[data-ratio-tier]").forEach(row => {
@@ -1773,6 +1817,14 @@
       btn.addEventListener("click", () => {
         curSimAddExpense = Number(btn.dataset.add) || 0;
         document.querySelectorAll("#curSimButtons .sim-btn").forEach(b => b.classList.toggle("active", b === btn));
+        updateAll();
+      });
+    });
+
+    document.querySelectorAll("#industryPresetBtns .sim-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.industryPreset = btn.dataset.preset || "general";
+        saveState();
         updateAll();
       });
     });
