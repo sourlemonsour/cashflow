@@ -606,7 +606,22 @@
     .sheet-trigger-sub { font-size: 0.78rem; color: var(--muted); font-weight: 500; }
     .sheet-trigger-arrow { font-size: 1.2rem; color: var(--muted); }
 
-    .sim-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .sim-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .sim-custom-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .sim-custom-row input[type="number"] {
+      width: 150px;
+      padding: 6px 10px;
+      font-size: 0.9rem;
+    }
     .sim-btn { padding: 7px 12px; border-radius: 999px; font-size: 0.82rem; background: var(--input-bg); }
     .sim-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
     .sim-result {
@@ -831,6 +846,11 @@
               <button type="button" class="sim-btn" data-add="300000">＋30万円</button>
               <button type="button" class="sim-btn" data-add="500000">＋50万円</button>
             </div>
+            <div class="sim-custom-row">
+              <label for="curSimCustomInput">自由入力：</label>
+              <input id="curSimCustomInput" type="number" min="0" step="1000" placeholder="0" value="0" />
+              <span>円</span>
+            </div>
             <div class="sim-result">
               <div>
                 <div class="sim-label">今年減る所得税見込み</div>
@@ -914,6 +934,11 @@
               <button type="button" class="sim-btn" data-add="100000">＋10万円</button>
               <button type="button" class="sim-btn" data-add="300000">＋30万円</button>
               <button type="button" class="sim-btn" data-add="500000">＋50万円</button>
+            </div>
+            <div class="sim-custom-row">
+              <label for="simCustomInput">自由入力：</label>
+              <input id="simCustomInput" type="number" min="0" step="1000" placeholder="0" value="0" />
+              <span>円</span>
             </div>
             <div class="sim-result">
               <div>
@@ -1851,9 +1876,21 @@
       updateAll();
     });
 
+    const curSimCustomInput = document.getElementById("curSimCustomInput");
+    bindZeroClear(curSimCustomInput);
+    curSimCustomInput.addEventListener("input", e => {
+      const val = e.target.value === "" ? 0 : Math.max(0, Number(e.target.value) || 0);
+      curSimAddExpense = val;
+      document.querySelectorAll("#curSimButtons .sim-btn").forEach(b => {
+        b.classList.toggle("active", Number(b.dataset.add) === val);
+      });
+      updateAll();
+    });
+
     document.querySelectorAll("#curSimButtons .sim-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         curSimAddExpense = Number(btn.dataset.add) || 0;
+        curSimCustomInput.value = curSimAddExpense;
         document.querySelectorAll("#curSimButtons .sim-btn").forEach(b => b.classList.toggle("active", b === btn));
         updateAll();
       });
@@ -1867,10 +1904,22 @@
       });
     });
 
+    const simCustomInput = document.getElementById("simCustomInput");
+    bindZeroClear(simCustomInput);
+    simCustomInput.addEventListener("input", e => {
+      const val = e.target.value === "" ? 0 : Math.max(0, Number(e.target.value) || 0);
+      simAddExpense = val;
+      document.querySelectorAll("#simButtons .sim-btn").forEach(b => {
+        b.classList.toggle("active", Number(b.dataset.add) === val);
+      });
+      updateAll();
+    });
+
     document.querySelectorAll("#simButtons .sim-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         simAddExpense = Number(btn.dataset.add) || 0;
-        document.querySelectorAll(".sim-btn").forEach(b => b.classList.toggle("active", b === btn));
+        simCustomInput.value = simAddExpense;
+        document.querySelectorAll("#simButtons .sim-btn").forEach(b => b.classList.toggle("active", b === btn));
         updateAll();
       });
     });
