@@ -54,575 +54,101 @@
       padding-bottom: 48px;
       transition: background 0.35s ease;
     }
-    body.mode-next {
-      background: #e0edff;
-    }
-
+    body.mode-next { background: #e0edff; }
     .container { max-width: 820px; margin: 0 auto; }
 
-    header {
-      display: flex;
-      flex-direction: column;
-      align-items: stretch;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      user-select: none;
-      white-space: nowrap;
-      width: 100%;
-    }
-    .brand-text {
-      display: inline-flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-      line-height: 1.1;
-      white-space: nowrap;
-    }
-    .brand-title {
-      font-size: 1.9rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      color: #0f172a;
-      white-space: nowrap;
-    }
+    header { display: flex; flex-direction: column; align-items: stretch; gap: 10px; margin-bottom: 14px; }
+    .brand { display: flex; align-items: center; justify-content: center; user-select: none; white-space: nowrap; width: 100%; }
+    .brand-text { display: inline-flex; flex-direction: column; align-items: center; gap: 6px; line-height: 1.1; white-space: nowrap; }
+    .brand-title { font-size: 1.9rem; font-weight: 800; letter-spacing: -0.02em; color: #0f172a; white-space: nowrap; }
     .brand-tag {
-      font-size: 0.76rem;
-      font-weight: 800;
-      color: #0f172a;
-      background: #facc15;
-      border: 2px solid #eab308;
-      padding: 5px 14px;
-      border-radius: 10px;
-      box-shadow: 0 2px 6px rgba(202, 138, 4, 0.22);
-      white-space: nowrap;
+      font-size: 0.76rem; font-weight: 800; color: #0f172a; background: #facc15;
+      border: 2px solid #eab308; padding: 5px 14px; border-radius: 10px;
+      box-shadow: 0 2px 6px rgba(202, 138, 4, 0.22); white-space: nowrap;
     }
-    .header-actions {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 8px;
-      width: 100%;
-    }
+    .header-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; }
     .nav-btn {
-      width: 100%;
-      min-height: 42px;
-      padding: 8px 10px;
-      border-radius: 12px;
-      border: 1px solid rgba(15, 23, 42, 0.12);
-      background: rgba(255, 255, 255, 0.92);
-      color: #0f172a;
-      font-size: 0.84rem;
-      font-weight: 700;
-      line-height: 1.25;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      box-shadow: var(--shadow);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
+      width: 100%; min-height: 42px; padding: 8px 10px; border-radius: 12px;
+      border: 1px solid rgba(15, 23, 42, 0.12); background: rgba(255, 255, 255, 0.92);
+      color: #0f172a; font-size: 0.84rem; font-weight: 700; line-height: 1.25;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: var(--shadow);
+      display: inline-flex; align-items: center; justify-content: center; text-align: center;
     }
-    .nav-btn:active {
-      transform: scale(0.98);
-    }
-    @media (max-width: 420px) {
-      .brand-title { font-size: 1.65rem; }
-      .brand-tag { font-size: 0.72rem; padding: 4px 12px; }
-      .nav-btn { font-size: 0.78rem; padding: 8px 6px; }
-    }
+    .nav-btn:active { transform: scale(0.98); }
 
-    button {
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text);
-      padding: 8px 12px;
-      border-radius: 10px;
-      font-size: 0.84rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
+    button { border: 1px solid var(--border); background: var(--card); color: var(--text); padding: 8px 12px; border-radius: 10px; font-size: 0.84rem; font-weight: 600; cursor: pointer; }
     button:hover { opacity: 0.92; }
     button.danger { color: #dc2626; border-color: #fca5a5; }
     button.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
 
-    .icon-btn {
-      width: 40px;
-      height: 40px;
-      padding: 0;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.2rem;
-      border-radius: 12px;
-      box-shadow: var(--shadow);
-      background: var(--card);
-    }
-
-    /* フリップ操作バー（縦画面でも折り返しで高さが変わらないよう固定高さ＆1行維持） */
-    .flip-controls {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 12px;
-      min-height: 44px;
-      flex-wrap: nowrap;
-    }
-    .flip-status {
-      font-size: 0.84rem;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-      white-space: nowrap;
-      overflow: hidden;
-    }
-    .flip-status-text {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
+    .flip-controls { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; min-height: 44px; flex-wrap: nowrap; }
+    .flip-status { font-size: 0.84rem; font-weight: 700; display: flex; align-items: center; gap: 8px; min-width: 0; white-space: nowrap; overflow: hidden; }
+    .flip-status-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .flip-badge {
-      display: inline-block;
-      padding: 6px 18px;
-      border-radius: 999px;
-      font-size: 1.2rem;
-      font-weight: 900;
-      letter-spacing: 0.04em;
-      line-height: 1.2;
-      background: #10b981;
-      color: #fff;
-      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.28);
-      flex-shrink: 0;
+      display: inline-block; padding: 6px 18px; border-radius: 999px; font-size: 1.2rem;
+      font-weight: 900; letter-spacing: 0.04em; line-height: 1.2; background: #10b981;
+      color: #fff; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.28); flex-shrink: 0;
     }
-    .flip-badge.is-next {
-      background: #2563eb;
-      color: #fff;
-      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
-    }
+    .flip-badge.is-next { background: #2563eb; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28); }
     .flip-btn {
-      background: #059669;
-      color: #fff;
-      border: none;
-      padding: 9px 14px;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      font-weight: 800;
-      box-shadow: var(--shadow);
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      white-space: nowrap;
-      flex-shrink: 0;
-      transition: transform 0.15s ease, background 0.2s ease;
+      background: #059669; color: #fff; border: none; padding: 9px 14px; border-radius: 999px;
+      font-size: 0.82rem; font-weight: 800; box-shadow: var(--shadow); display: inline-flex;
+      align-items: center; gap: 4px; white-space: nowrap; flex-shrink: 0;
     }
-    .flip-btn.is-next {
-      background: #2563eb;
-    }
-    .flip-btn:active { transform: scale(0.97); }
+    .flip-btn.is-next { background: #2563eb; }
 
-    @media (max-width: 500px) {
-      .flip-status-text { display: none; }
-    }
-
-    /* スワイプ切替エリア */
-    .swipe-viewport {
-      overflow: hidden;
-      width: 100%;
-      margin-bottom: 16px;
-      touch-action: pan-y;
-    }
-    .swipe-track {
-      display: flex;
-      align-items: flex-start;
-      width: 200%;
-      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
-      will-change: transform;
-    }
-    .swipe-track.dragging {
-      transition: none;
-    }
-    .swipe-panel {
-      width: 50%;
-      min-width: 0;
-      flex-shrink: 0;
-    }
-    .swipe-hint {
-      display: flex;
-      justify-content: center;
-      gap: 6px;
-      margin-bottom: 10px;
-    }
-    .swipe-dot {
-      width: 22px;
-      height: 6px;
-      border-radius: 999px;
-      background: rgba(31, 41, 55, 0.16);
-      border: none;
-      padding: 0;
-      transition: width 0.2s ease, background 0.2s ease;
-    }
+    .swipe-viewport { overflow: hidden; width: 100%; margin-bottom: 16px; touch-action: pan-y; }
+    .swipe-track { display: flex; align-items: flex-start; width: 200%; transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1); will-change: transform; }
+    .swipe-track.dragging { transition: none; }
+    .swipe-panel { width: 50%; min-width: 0; flex-shrink: 0; }
+    .swipe-hint { display: flex; justify-content: center; gap: 6px; margin-bottom: 10px; }
+    .swipe-dot { width: 22px; height: 6px; border-radius: 999px; background: rgba(31, 41, 55, 0.16); border: none; padding: 0; }
     .swipe-dot.active { width: 34px; }
     .swipe-dot.cur.active { background: #10b981; }
     .swipe-dot.next.active { background: #2563eb; }
 
-    /* ヒーロー枠：今年・次年度で高さを完全に揃える＋透かし＆カラー */
     .hero-box {
-      position: relative;
-      overflow: hidden;
-      border-radius: 16px;
-      padding: 18px 20px;
-      min-height: 204px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 10px;
-      border: 2.5px solid var(--ok-border);
-      background: var(--ok-bg);
-      color: var(--ok-text);
-      box-shadow: var(--shadow);
-      margin-bottom: 14px;
+      position: relative; overflow: hidden; border-radius: 16px; padding: 18px 20px; min-height: 204px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+      border: 2.5px solid var(--ok-border); background: var(--ok-bg); color: var(--ok-text);
+      box-shadow: var(--shadow); margin-bottom: 14px;
     }
-    .hero-box.next-mode {
-      border-color: var(--next-border);
-      background: var(--next-bg);
-      color: var(--next-text);
-    }
-    @media (max-width: 560px) {
-      .hero-box {
-        height: auto;
-        min-height: 176px;
-        padding: 16px;
-        gap: 10px;
-      }
-    }
-    .hero-watermark {
-      position: absolute;
-      right: 14px;
-      bottom: -14px;
-      font-size: 4.5rem;
-      font-weight: 900;
-      letter-spacing: -0.04em;
-      opacity: 0.09;
-      pointer-events: none;
-      user-select: none;
-      line-height: 1;
-    }
-    .hero-top {
-      position: relative;
-      z-index: 1;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 14px;
-    }
-    .hero-top > div:first-child {
-      min-width: 0;
-      flex: 1 1 auto;
-    }
-    .hero-pill {
-      display: inline-block;
-      padding: 2px 10px;
-      border-radius: 999px;
-      font-size: 0.72rem;
-      font-weight: 800;
-      background: #10b981;
-      color: #fff;
-      margin-bottom: 4px;
-      white-space: nowrap;
-    }
-    .hero-box.next-mode .hero-pill {
-      background: #2563eb;
-    }
-    .hero-label { font-size: 0.84rem; font-weight: 700; margin-bottom: 2px; white-space: nowrap; }
+    .hero-box.next-mode { border-color: var(--next-border); background: var(--next-bg); color: var(--next-text); }
+    .hero-top { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; }
+    .hero-pill { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; background: #10b981; color: #fff; margin-bottom: 4px; }
+    .hero-box.next-mode .hero-pill { background: #2563eb; }
+    .hero-label { font-size: 0.84rem; font-weight: 700; margin-bottom: 2px; }
     .hero-amount { font-size: 2.05rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
     .hero-amount.is-negative, .sim-val.is-negative { color: #b91c1c; }
-    .cash-warning-banner {
-      position: relative;
-      z-index: 1;
-      display: none;
-      align-items: flex-start;
-      gap: 8px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: #fef2f2;
-      border: 1.5px solid #ef4444;
-      color: #991b1b;
-      font-size: 0.78rem;
-      font-weight: 700;
-      line-height: 1.45;
-    }
+    .cash-warning-banner { display: none; align-items: flex-start; gap: 8px; padding: 10px 12px; border-radius: 10px; background: #fef2f2; border: 1.5px solid #ef4444; color: #991b1b; font-size: 0.78rem; font-weight: 700; }
     .cash-warning-banner.show { display: flex; }
-    .sim-warning-banner {
-      display: none;
-      margin-top: 10px;
-      padding: 9px 12px;
-      border-radius: 10px;
-      background: #fef2f2;
-      border: 1px solid #f87171;
-      color: #991b1b;
-      font-size: 0.78rem;
-      font-weight: 700;
-      line-height: 1.45;
-    }
+    .sim-warning-banner { display: none; margin-top: 10px; padding: 9px 12px; border-radius: 10px; background: #fef2f2; border: 1px solid #f87171; color: #991b1b; font-size: 0.78rem; font-weight: 700; }
     .sim-warning-banner.show { display: block; }
-    .hero-tax-box {
-      position: relative;
-      z-index: 1;
-      background: rgba(255, 255, 255, 0.72);
-      border: 1px solid rgba(16, 185, 129, 0.35);
-      border-radius: 10px;
-      padding: 8px 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-    .hero-box.next-mode .hero-tax-box {
-      border-color: rgba(59, 130, 246, 0.35);
-    }
-    .hero-tax-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.75rem;
-      font-weight: 700;
-      flex-wrap: wrap;
-    }
-    .hero-tax-rate {
-      display: inline-block;
-      padding: 1px 7px;
-      border-radius: 999px;
-      background: #10b981;
-      color: #fff;
-      font-weight: 800;
-      font-size: 0.72rem;
-      white-space: nowrap;
-    }
-    .hero-box.next-mode .hero-tax-rate {
-      background: #2563eb;
-    }
-    .hero-tax-right {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      margin-left: auto;
-    }
-    .hero-tax-next {
-      font-size: 0.72rem;
-      opacity: 0.92;
-      white-space: nowrap;
-    }
-    .tax-info-btn {
-      width: 24px;
-      height: 24px;
-      padding: 0;
-      border-radius: 999px;
-      border: 1px solid rgba(245, 158, 11, 0.55);
-      background: #fffbeb;
-      color: #b45309;
-      font-size: 0.82rem;
-      line-height: 1;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      cursor: pointer;
-    }
-    .tax-info-btn:hover { background: #fef3c7; }
-    .hero-tax-track {
-      height: 7px;
-      border-radius: 999px;
-      background: rgba(15, 23, 42, 0.1);
-      overflow: hidden;
-    }
-    .hero-tax-fill {
-      height: 100%;
-      border-radius: 999px;
-      background: #10b981;
-      transition: width 0.25s ease;
-    }
-    .hero-box.next-mode .hero-tax-fill {
-      background: #2563eb;
-    }
-    .hero-breakdown {
-      position: relative;
-      z-index: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      background: rgba(255, 255, 255, 0.62);
-      border: 1px solid rgba(16, 185, 129, 0.28);
-      border-radius: 10px;
-      padding: 10px 12px;
-    }
-    .hero-box.next-mode .hero-breakdown {
-      border-color: rgba(59, 130, 246, 0.28);
-    }
-    .hero-bd-item {
-      display: flex;
-      flex-direction: column;
-      gap: 1px;
-      min-width: 0;
-    }
-    .hero-bd-label {
-      font-size: 0.72rem;
-      font-weight: 700;
-      opacity: 0.86;
-      white-space: nowrap;
-    }
-    .hero-bd-label::before {
-      content: "▪️";
-      margin-right: 4px;
-      font-size: 0.68rem;
-    }
-    .hero-bd-val {
-      font-size: 0.92rem;
-      font-weight: 800;
-      padding-left: 14px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .hero-bd-expense-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      padding-left: 14px;
-    }
-    .hero-bd-expense-row .hero-bd-val {
-      padding-left: 0;
-    }
-    .hero-exp-ratio {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 0.78rem;
-      font-weight: 800;
-      color: #334155;
-      background: rgba(255, 255, 255, 0.85);
-      border: 1px solid rgba(15, 23, 42, 0.14);
-      border-radius: 999px;
-      padding: 2px 8px;
-      white-space: nowrap;
-    }
-    .hero-advice-btn {
-      padding: 5px 10px;
-      border-radius: 999px;
-      border: 1px solid rgba(245, 158, 11, 0.55);
-      background: #fffbeb;
-      color: #92400e;
-      font-size: 0.74rem;
-      font-weight: 800;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      white-space: nowrap;
-      flex-shrink: 0;
-      box-shadow: 0 2px 6px rgba(245, 158, 11, 0.14);
-    }
-    .hero-advice-btn:hover { background: #fef3c7; }
-    .bracket-table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 12px;
-      font-size: 0.8rem;
-    }
-    .bracket-table th, .bracket-table td {
-      padding: 6px 8px;
-      border-bottom: 1px solid var(--border);
-      text-align: left;
-    }
-    .bracket-table th.num, .bracket-table td.num { text-align: right; }
-    .bracket-table tr.is-current {
-      background: #ecfdf5;
-      font-weight: 800;
-      color: #065f46;
-    }
-    .bracket-table-title {
-      font-size: 0.84rem;
-      font-weight: 800;
-      margin: 14px 0 4px;
-    }
+    .hero-tax-box { background: rgba(255, 255, 255, 0.72); border: 1px solid rgba(16, 185, 129, 0.35); border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 5px; }
+    .hero-box.next-mode .hero-tax-box { border-color: rgba(59, 130, 246, 0.35); }
+    .hero-tax-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.75rem; font-weight: 700; flex-wrap: wrap; }
+    .hero-tax-rate { display: inline-block; padding: 1px 7px; border-radius: 999px; background: #10b981; color: #fff; font-weight: 800; font-size: 0.72rem; }
+    .hero-box.next-mode .hero-tax-rate { background: #2563eb; }
+    .hero-tax-right { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; }
+    .tax-info-btn { width: 24px; height: 24px; padding: 0; border-radius: 999px; border: 1px solid rgba(245, 158, 11, 0.55); background: #fffbeb; color: #b45309; font-size: 0.82rem; display: inline-flex; align-items: center; justify-content: center; }
+    .hero-tax-track { height: 7px; border-radius: 999px; background: rgba(15, 23, 42, 0.1); overflow: hidden; }
+    .hero-tax-fill { height: 100%; border-radius: 999px; background: #10b981; transition: width 0.25s ease; }
+    .hero-box.next-mode .hero-tax-fill { background: #2563eb; }
+    .hero-breakdown { display: flex; flex-direction: column; gap: 6px; background: rgba(255, 255, 255, 0.62); border: 1px solid rgba(16, 185, 129, 0.28); border-radius: 10px; padding: 10px 12px; }
+    .hero-box.next-mode .hero-breakdown { border-color: rgba(59, 130, 246, 0.28); }
+    .hero-bd-item { display: flex; flex-direction: column; gap: 1px; }
+    .hero-bd-label { font-size: 0.72rem; font-weight: 700; opacity: 0.86; }
+    .hero-bd-label::before { content: "▪️"; margin-right: 4px; font-size: 0.68rem; }
+    .hero-bd-val { font-size: 0.92rem; font-weight: 800; padding-left: 14px; }
+    .hero-bd-expense-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding-left: 14px; }
+    .hero-bd-expense-row .hero-bd-val { padding-left: 0; }
+    .hero-exp-ratio { display: inline-flex; align-items: center; font-size: 0.78rem; font-weight: 800; color: #334155; background: rgba(255, 255, 255, 0.85); border: 1px solid rgba(15, 23, 42, 0.14); border-radius: 999px; padding: 2px 8px; }
+    .hero-advice-btn { padding: 5px 10px; border-radius: 999px; border: 1px solid rgba(245, 158, 11, 0.55); background: #fffbeb; color: #92400e; font-size: 0.74rem; font-weight: 800; }
 
-    .discount-pill {
-      background: rgba(255, 255, 255, 0.92);
-      color: #1e3a8a;
-      border: 1px solid rgba(59, 130, 246, 0.45);
-      border-radius: 12px;
-      padding: 8px 12px;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
-      align-self: flex-end;
-      margin-top: 24px;
-      margin-left: 4px;
-      flex-shrink: 0;
-    }
-    .discount-pill-label { font-size: 0.66rem; font-weight: 700; opacity: 0.88; white-space: nowrap; line-height: 1.25; }
-    .discount-pill-rate { font-size: 1.12rem; font-weight: 800; line-height: 1.2; white-space: nowrap; }
-    .discount-pill-sub { font-size: 0.66rem; opacity: 0.88; white-space: nowrap; line-height: 1.25; }
-
-    @media (max-width: 560px) {
-      .hero-amount { font-size: 1.65rem; }
-      .discount-pill { padding: 7px 10px; margin-top: 26px; margin-left: 2px; }
-      .discount-pill-rate { font-size: 0.98rem; }
-    }
-
-    /* アドバイス＆超大事な補足 */
-    .advice-card {
-      background: var(--adv-bg);
-      border: 1.5px solid var(--adv-border);
-      color: var(--adv-text);
-      border-radius: 14px;
-      padding: 14px 16px;
-      margin-bottom: 14px;
-      box-shadow: var(--shadow);
-    }
-    .advice-title { font-size: 0.92rem; font-weight: 800; margin-bottom: 4px; }
-    .advice-text { font-size: 0.83rem; margin: 0; line-height: 1.55; }
-
-    .super-note {
-      background: var(--info-bg);
-      border: 1px solid var(--info-border);
-      color: var(--info-text);
-      border-radius: 12px;
-      padding: 12px 14px;
-      font-size: 0.82rem;
-      margin-bottom: 14px;
-    }
-    .super-note-title { font-weight: 800; margin-bottom: 4px; font-size: 0.86rem; }
-    .super-note p { margin: 0; line-height: 1.55; }
-
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 14px;
-      box-shadow: var(--shadow);
-    }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 14px; box-shadow: var(--shadow); }
     h2 { font-size: 1rem; margin: 0 0 10px 0; }
 
-    .stacked-bar-wrap {
-      height: 24px;
-      border-radius: 999px;
-      overflow: hidden;
-      display: flex;
-      background: var(--input-bg);
-      border: 1px solid var(--border);
-      margin: 8px 0 12px;
-    }
+    .stacked-bar-wrap { height: 24px; border-radius: 999px; overflow: hidden; display: flex; background: var(--input-bg); border: 1px solid var(--border); margin: 8px 0 12px; }
     .seg-cash { background: var(--bar-cash); transition: width 0.2s ease; }
     .seg-expense { background: var(--bar-expense); transition: width 0.2s ease; }
     .seg-income-tax { background: var(--bar-income-tax); transition: width 0.2s ease; }
@@ -632,295 +158,49 @@
     .seg-withholding-net { background: var(--bar-withholding-net); transition: width 0.2s ease; }
     .seg-consumption-tax { background: var(--bar-consumption-tax); transition: width 0.2s ease; }
 
-    .legend-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 8px;
-      font-size: 0.8rem;
-    }
-    @media (max-width: 600px) {
-      .legend-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-    .legend-item {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--input-bg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 10px;
-    }
+    .legend-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; font-size: 0.8rem; }
+    @media (max-width: 600px) { .legend-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .legend-item { display: flex; align-items: center; gap: 8px; background: var(--input-bg); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
     .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
 
-    /* 毎月の売上・経費ボタン */
-    .months-trigger {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 14px 16px;
-      border-radius: 14px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow);
-      text-align: left;
-      margin-bottom: 14px;
-    }
-    .sheet-trigger-main { display: flex; flex-direction: column; gap: 2px; }
-    .sheet-trigger-title { font-size: 0.94rem; font-weight: 700; }
-    .sheet-trigger-sub { font-size: 0.78rem; color: var(--muted); font-weight: 500; }
-    .sheet-trigger-arrow { font-size: 1.2rem; color: var(--muted); }
-
-    .sim-buttons {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 6px;
-      margin-bottom: 10px;
-    }
-    .sim-buttons .sim-btn {
-      padding: 7px 4px;
-      text-align: center;
-      white-space: nowrap;
-      font-size: 0.8rem;
-    }
-    .sim-custom-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 12px;
-      flex-wrap: wrap;
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: var(--muted);
-    }
-    .sim-custom-row input[type="number"] {
-      width: 150px;
-      padding: 6px 10px;
-      font-size: 0.9rem;
-    }
-    .sim-btn { padding: 7px 12px; border-radius: 999px; font-size: 0.82rem; background: var(--input-bg); }
+    .sim-buttons { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
+    .sim-btn { padding: 7px 4px; border-radius: 999px; font-size: 0.8rem; background: var(--input-bg); text-align: center; }
     .sim-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .sim-result {
-      background: var(--input-bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 10px;
-    }
+    .sim-custom-row { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; font-size: 0.82rem; font-weight: 600; color: var(--muted); }
+    .sim-custom-row input[type="number"] { width: 150px; padding: 6px 10px; font-size: 0.9rem; }
+    .sim-result { background: var(--input-bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
     @media (max-width: 600px) { .sim-result { grid-template-columns: 1fr; } }
     .sim-label { font-size: 0.72rem; color: var(--muted); font-weight: 600; }
     .sim-val { font-size: 1.05rem; font-weight: 800; margin-top: 2px; }
 
-    /* モーダル */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.5);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 14px;
-      z-index: 1000;
-    }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 1000; }
     .modal-backdrop.open { display: flex; }
-    .modal {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px;
-      max-width: 640px;
-      width: 100%;
-      max-height: 88vh;
-      overflow-y: auto;
-      box-shadow: var(--shadow);
-    }
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-      gap: 8px;
-    }
-    .modal-header h2 { margin: 0; }
-    .modal-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-      margin-top: 14px;
-      flex-wrap: wrap;
-    }
-    .manual-section {
-      border: 1px solid var(--border);
-      background: var(--input-bg);
-      border-radius: 12px;
-      padding: 12px 14px;
-      margin-bottom: 10px;
-      font-size: 0.84rem;
-      line-height: 1.6;
-    }
-    .manual-section h3 {
-      margin: 0 0 6px;
-      font-size: 0.92rem;
-      color: #0f172a;
-    }
-    .manual-section ul {
-      margin: 4px 0 0;
-      padding-left: 18px;
-    }
-    .manual-section li { margin-bottom: 4px; }
-    .manual-warn {
-      background: #fffbeb;
-      border-color: #f59e0b;
-      color: #78350f;
-    }
-
-    /* 設定モーダル内タブ */
-    .modal-tabs {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-    .modal-tab {
-      padding: 9px 10px;
-      border-radius: 10px;
-      font-size: 0.84rem;
-      font-weight: 700;
-      background: var(--input-bg);
-      border: 1px solid var(--border);
-      color: var(--muted);
-    }
-    .modal-tab.active {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #fff;
-    }
+    .modal { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; max-width: 640px; width: 100%; max-height: 88vh; overflow-y: auto; box-shadow: var(--shadow); }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+    .modal-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
+    .modal-tab { padding: 9px 10px; border-radius: 10px; font-size: 0.84rem; font-weight: 700; background: var(--input-bg); border: 1px solid var(--border); color: var(--muted); }
+    .modal-tab.active { background: var(--primary); border-color: var(--primary); color: #fff; }
     .tab-pane { display: none; }
     .tab-pane.active { display: block; }
-
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
-
     .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
     .field label { font-size: 0.84rem; font-weight: 600; }
     .field .help { font-size: 0.72rem; color: var(--muted); }
-
-    input[type="number"] {
-      width: 100%;
-      padding: 9px 10px;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      background: var(--input-bg);
-      color: var(--text);
-      font-size: 0.95rem;
-      text-align: right;
-    }
-    input[type="number"]:focus { outline: 2px solid var(--primary); border-color: var(--primary); }
-
+    input[type="number"] { width: 100%; padding: 9px 10px; border-radius: 9px; border: 1px solid var(--border); background: var(--input-bg); color: var(--text); font-size: 0.95rem; text-align: right; }
     .table-wrap { overflow-x: auto; max-height: 55vh; overflow-y: auto; }
     table { width: 100%; border-collapse: collapse; min-width: 440px; }
     th, td { padding: 7px 6px; border-bottom: 1px solid var(--border); font-size: 0.86rem; }
-    th {
-      color: var(--muted);
-      font-weight: 600;
-      font-size: 0.78rem;
-      text-align: left;
-      position: sticky;
-      top: 0;
-      background: var(--card);
-      z-index: 1;
-    }
     th.num, td.num { text-align: right; }
-
-
-    .qa-btn-row {
-      display: flex;
-      justify-content: flex-end;
-      margin-bottom: 10px;
-    }
-    .qa-trigger-btn {
-      width: 100%;
-      padding: 11px 14px;
-      border-radius: 12px;
-      border: 1.5px solid #2563eb;
-      background: #eff6ff;
-      color: #1e3a8a;
-      font-size: 0.9rem;
-      font-weight: 800;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      box-shadow: var(--shadow);
-      margin-bottom: 12px;
-    }
-    .qa-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 12px;
-    }
-    .qa-chip {
-      padding: 6px 10px;
-      border-radius: 999px;
-      border: 1px solid #93c5fd;
-      background: #eff6ff;
-      color: #1e3a8a;
-      font-size: 0.78rem;
-      font-weight: 700;
-    }
-    .qa-input-row {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-    .qa-input-row input[type="text"] {
-      flex: 1 1 auto;
-      padding: 9px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--input-bg);
-      color: var(--text);
-      font-size: 0.9rem;
-    }
-    .qa-answer-box {
-      background: #f8fafc;
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      font-size: 0.85rem;
-      line-height: 1.65;
-      color: var(--text);
-      white-space: pre-wrap;
-      min-height: 88px;
-    }
-    .qa-copy-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-top: 10px;
-      flex-wrap: wrap;
-    }
-    .qa-copy-status {
-      font-size: 0.74rem;
-      color: var(--muted);
-    }
-
-    .disclaimer {
-      font-size: 0.74rem;
-      color: var(--muted);
-      text-align: center;
-      margin-top: 12px;
-    }
+    .qa-trigger-btn { width: 100%; padding: 11px 14px; border-radius: 12px; border: 1.5px solid #2563eb; background: #eff6ff; color: #1e3a8a; font-size: 0.9rem; font-weight: 800; box-shadow: var(--shadow); margin-bottom: 12px; }
+    .disclaimer { font-size: 0.74rem; color: var(--muted); text-align: center; margin-top: 12px; }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
-      <div class="brand" aria-label="手残り予測 アプリ">
+      <div class="brand">
         <div class="brand-text">
           <span class="brand-title">手残り予測</span>
           <span class="brand-tag">アプリ</span>
@@ -933,7 +213,6 @@
       </div>
     </header>
 
-    <!-- フリップ操作バー -->
     <div class="flip-controls">
       <div class="flip-status">
         <span id="flipBadge" class="flip-badge">今年（表面）</span>
@@ -942,19 +221,17 @@
       <button id="flipBtn" type="button" class="flip-btn">🔄 来年へ裏返す</button>
     </div>
 
-    <!-- スワイプインジケーター -->
-    <div class="swipe-hint" aria-label="表示中の年">
+    <div class="swipe-hint">
       <button type="button" id="dotCur" class="swipe-dot cur active" aria-label="今年"></button>
       <button type="button" id="dotNext" class="swipe-dot next" aria-label="来年"></button>
     </div>
 
-    <!-- スワイプ切替エリア -->
     <div id="swipeViewport" class="swipe-viewport">
       <div id="swipeTrack" class="swipe-track">
-        <!-- 1枚目：今年の着地見込み -->
+        <!-- 今年 -->
         <div class="swipe-panel">
           <div class="hero-box">
-                        <div class="hero-top">
+            <div class="hero-top">
               <div>
                 <span class="hero-pill">📅 今年（確定支出・現金ベース）</span>
                 <div class="hero-label">年間見込み「今年の手残り」</div>
@@ -969,11 +246,11 @@
                 <div class="hero-bd-expense-row">
                   <span id="curBdExpense" class="hero-bd-val">0 円</span>
                   <span id="curExpRatioPill" class="hero-exp-ratio">経費率：—</span>
-                  <button type="button" class="tax-info-btn" data-open-expense-ratio title="経費率の目安" aria-label="経費率の目安">💡</button>
+                  <button type="button" class="tax-info-btn" data-open-expense-ratio>💡</button>
                 </div>
               </div>
               <div class="hero-bd-item"><span class="hero-bd-label">今年払う税等</span><span id="curBdTax" class="hero-bd-val">0 円</span></div>
-              <div class="hero-bd-item"><span class="hero-bd-label" style="display:inline-flex;align-items:center;gap:4px;">消費税納税見込み（別枠）<button type="button" class="tax-info-btn" data-open-consumption-note title="別枠の意味" aria-label="別枠の意味" style="width:20px;height:20px;font-size:0.72rem;">💡</button></span><span id="curBdConsumptionTax" class="hero-bd-val">0 円</span></div>
+              <div class="hero-bd-item"><span class="hero-bd-label">消費税納税見込み（別枠）<button type="button" class="tax-info-btn" data-open-consumption-note style="width:20px;height:20px;font-size:0.72rem;">💡</button></span><span id="curBdConsumptionTax" class="hero-bd-val">0 円</span></div>
               <div class="hero-bd-item"><span class="hero-bd-label">源泉徴収見込み / 還付目安</span><span id="curBdWithholding" class="hero-bd-val">0円 / 0円</span></div>
               <div class="hero-bd-item"><span class="hero-bd-label">課税所得見込み</span><span id="curBdTaxable" class="hero-bd-val">0 円</span></div>
             </div>
@@ -982,7 +259,7 @@
                 <span id="curTaxRate" class="hero-tax-rate">所得税率 5%</span>
                 <div class="hero-tax-right">
                   <span id="curTaxNext" class="hero-tax-next">次の壁まで あと 0 円</span>
-                  <button type="button" class="tax-info-btn" data-open-super-note title="超大事な補足" aria-label="超大事な補足">💡</button>
+                  <button type="button" class="tax-info-btn" data-open-super-note>💡</button>
                 </div>
               </div>
               <div class="hero-tax-track"><div id="curTaxFill" class="hero-tax-fill" style="width:0%"></div></div>
@@ -1018,9 +295,6 @@
               <h2 style="margin:0;">⚡ 今年中に追加経費を使うと「今の現金」はどう動く？</h2>
               <button type="button" class="hero-advice-btn" data-open-advice>🧭 アドバイス</button>
             </div>
-            <div style="font-size:0.78rem;color:var(--muted);margin-bottom:10px;">
-              来年反映の節税効果ではなく、<strong>「今年のうちに口座から出ていく現金」</strong>の目安です（住民税・国保は前年ベースのため今年分は原則変わりません）。
-            </div>
             <div class="sim-buttons" id="curSimButtons">
               <button type="button" class="sim-btn active" data-add="0">＋0円</button>
               <button type="button" class="sim-btn" data-add="50000">＋5万円</button>
@@ -1029,31 +303,22 @@
             </div>
             <div class="sim-custom-row">
               <label for="curSimCustomInput">自由入力：</label>
-              <input id="curSimCustomInput" type="number" min="0" step="1000" placeholder="0" value="0" />
+              <input id="curSimCustomInput" type="number" min="0" step="1000" value="0" />
               <span>円</span>
             </div>
             <div class="sim-result">
-              <div>
-                <div class="sim-label">今年減る所得税見込み</div>
-                <div id="curSimTaxSaved" class="sim-val">0 円</div>
-              </div>
-              <div>
-                <div class="sim-label">今年の手残り変化額</div>
-                <div id="curSimCashDiff" class="sim-val">0 円</div>
-              </div>
-              <div>
-                <div class="sim-label">おためし後の今年手残り</div>
-                <div id="curSimAfterCash" class="sim-val">0 円</div>
-              </div>
+              <div><div class="sim-label">今年減る所得税見込み</div><div id="curSimTaxSaved" class="sim-val">0 円</div></div>
+              <div><div class="sim-label">今年の手残り変化額</div><div id="curSimCashDiff" class="sim-val">0 円</div></div>
+              <div><div class="sim-label">おためし後の今年手残り</div><div id="curSimAfterCash" class="sim-val">0 円</div></div>
             </div>
             <div id="curSimWarning" class="sim-warning-banner" role="alert"></div>
           </div>
         </div>
 
-        <!-- 2枚目：来年の着地見込み -->
+        <!-- 来年 -->
         <div class="swipe-panel">
           <div class="hero-box next-mode">
-                        <div class="hero-top">
+            <div class="hero-top">
               <div>
                 <span class="hero-pill">⏭ 来年（翌年反映ベース）</span>
                 <div class="hero-label">年間見込み「来年の手残り」</div>
@@ -1068,11 +333,11 @@
                 <div class="hero-bd-expense-row">
                   <span id="nextBdExpense" class="hero-bd-val">0 円</span>
                   <span id="nextExpRatioPill" class="hero-exp-ratio">経費率：—</span>
-                  <button type="button" class="tax-info-btn" data-open-expense-ratio title="経費率の目安" aria-label="経費率の目安">💡</button>
+                  <button type="button" class="tax-info-btn" data-open-expense-ratio>💡</button>
                 </div>
               </div>
               <div class="hero-bd-item"><span class="hero-bd-label">翌年払う税等</span><span id="nextBdTax" class="hero-bd-val">0 円</span></div>
-              <div class="hero-bd-item"><span class="hero-bd-label" style="display:inline-flex;align-items:center;gap:4px;">消費税納税見込み（別枠）<button type="button" class="tax-info-btn" data-open-consumption-note title="別枠の意味" aria-label="別枠の意味" style="width:20px;height:20px;font-size:0.72rem;">💡</button></span><span id="nextBdConsumptionTax" class="hero-bd-val">0 円</span></div>
+              <div class="hero-bd-item"><span class="hero-bd-label">消費税納税見込み（別枠）<button type="button" class="tax-info-btn" data-open-consumption-note style="width:20px;height:20px;font-size:0.72rem;">💡</button></span><span id="nextBdConsumptionTax" class="hero-bd-val">0 円</span></div>
               <div class="hero-bd-item"><span class="hero-bd-label">源泉徴収見込み / 還付目安</span><span id="nextBdWithholding" class="hero-bd-val">0円 / 0円</span></div>
               <div class="hero-bd-item"><span class="hero-bd-label">課税所得見込み</span><span id="nextBdTaxable" class="hero-bd-val">0 円</span></div>
             </div>
@@ -1081,7 +346,7 @@
                 <span id="nextTaxRate" class="hero-tax-rate">所得税率 5%</span>
                 <div class="hero-tax-right">
                   <span id="nextTaxNext" class="hero-tax-next">次の壁まで あと 0 円</span>
-                  <button type="button" class="tax-info-btn" data-open-super-note title="超大事な補足" aria-label="超大事な補足">💡</button>
+                  <button type="button" class="tax-info-btn" data-open-super-note>💡</button>
                 </div>
               </div>
               <div class="hero-tax-track"><div id="nextTaxFill" class="hero-tax-fill" style="width:0%"></div></div>
@@ -1125,22 +390,13 @@
             </div>
             <div class="sim-custom-row">
               <label for="simCustomInput">自由入力：</label>
-              <input id="simCustomInput" type="number" min="0" step="1000" placeholder="0" value="0" />
+              <input id="simCustomInput" type="number" min="0" step="1000" value="0" />
               <span>円</span>
             </div>
             <div class="sim-result">
-              <div>
-                <div class="sim-label">減る税・国保（来年反映含む）</div>
-                <div id="simTaxSaved" class="sim-val">0 円</div>
-              </div>
-              <div>
-                <div class="sim-label">来年の手残り変化額</div>
-                <div id="simCashDiff" class="sim-val">0 円</div>
-              </div>
-              <div>
-                <div class="sim-label">おためし後の来年手残り</div>
-                <div id="simAfterCash" class="sim-val">0 円</div>
-              </div>
+              <div><div class="sim-label">減る税・国保（来年反映含む）</div><div id="simTaxSaved" class="sim-val">0 円</div></div>
+              <div><div class="sim-label">来年の手残り変化額</div><div id="simCashDiff" class="sim-val">0 円</div></div>
+              <div><div class="sim-label">おためし後の来年手残り</div><div id="simAfterCash" class="sim-val">0 円</div></div>
             </div>
             <div id="nextSimWarning" class="sim-warning-banner" role="alert"></div>
           </div>
@@ -1149,417 +405,89 @@
     </div>
 
     <button id="openQaBtn" type="button" class="qa-trigger-btn">💬 税金・国保のQ&amp;A（あなたの数値で回答）</button>
-
-    <div class="disclaimer">
-      ※概算シミュレーションです。入力データはブラウザ（localStorage）に自動保存されます。
-    </div>
+    <div class="disclaimer">※概算シミュレーションです。入力データはブラウザ（localStorage）に自動保存されます。</div>
   </div>
 
-  <!-- モーダル1：設定（確定支出と計算条件 / 来年見込みの前提） -->
+  <!-- 設定モーダル（主要項目） -->
   <div id="settingsModal" class="modal-backdrop">
     <div class="modal">
-      <div class="modal-header">
-        <h2>⚙️ 設定</h2>
-        <button id="closeSettingsBtn" type="button">✕</button>
-      </div>
-
-      <div class="modal-tabs" role="tablist">
+      <div class="modal-header"><h2>⚙️ 設定</h2><button id="closeSettingsBtn" type="button">✕</button></div>
+      <div class="modal-tabs">
         <button type="button" class="modal-tab active" data-tab="tabFixed">確定支出・計算条件</button>
         <button type="button" class="modal-tab" data-tab="tabNext">来年見込みの前提</button>
       </div>
-
       <div id="tabFixed" class="tab-pane active">
         <div class="grid-2">
+          <div class="field"><label for="fixedResidentTaxYear">今年払う住民税（年額）</label><input id="fixedResidentTaxYear" type="number" min="0" step="1000" value="0" /></div>
+          <div class="field"><label for="fixedHealthInsYear">今年払う国保（年額）</label><input id="fixedHealthInsYear" type="number" min="0" step="1000" value="0" /></div>
+          <div class="field"><label for="nationalPensionMonthly">国民年金（月額）</label><input id="nationalPensionMonthly" type="number" min="0" step="100" value="0" /><div id="pensionHelp" class="help">年額換算：0 円</div></div>
           <div class="field">
-            <label for="fixedResidentTaxYear">今年払う住民税（年額・前年ベース）</label>
-            <input id="fixedResidentTaxYear" type="number" min="0" step="1000" placeholder="0" value="0" />
-            <div class="help">通知書の年額をそのまま入力（今年モード用）</div>
-          </div>
-          <div class="field">
-            <label for="fixedHealthInsYear">今年払う国保（年額・前年ベース）</label>
-            <input id="fixedHealthInsYear" type="number" min="0" step="1000" placeholder="0" value="0" />
-            <div class="help">通知書の年額をそのまま入力（今年モード用）</div>
-          </div>
-          <div class="field">
-            <label for="nationalPensionMonthly">国民年金（月額・円）</label>
-            <input id="nationalPensionMonthly" type="number" min="0" step="100" placeholder="0" value="0" />
-            <div id="pensionHelp" class="help">年額換算：0 円</div>
-          </div>
-          <div class="field">
-            <label for="filingType">申告区分（青色 / 白色）</label>
-            <select id="filingType" style="width:100%;padding:9px 10px;border-radius:9px;border:1px solid var(--border);background:var(--input-bg);color:var(--text);font-size:0.92rem;">
+            <label for="filingType">申告区分</label>
+            <select id="filingType" style="width:100%;padding:9px 10px;border-radius:9px;">
               <option value="blue65">青色申告（65万円控除）</option>
               <option value="blue55">青色申告（55万円控除）</option>
               <option value="blue10">青色申告（10万円控除）</option>
               <option value="white">白色申告（0円）</option>
             </select>
-            <div class="help">青色/白色で課税所得の壁の位置が変わります</div>
           </div>
-          <div class="field">
-            <label for="basicDeduction">基礎控除（円）</label>
-            <input id="basicDeduction" type="number" min="0" step="10000" placeholder="0" value="480000" />
-            <div class="help">通常は48万円目安</div>
-          </div>
-          <div class="field">
-            <label for="idecoDeduction">iDeCo・小規模企業共済（年額・円）</label>
-            <input id="idecoDeduction" type="number" min="0" step="10000" placeholder="0" value="0" />
-            <div class="help">掛金の全額が所得控除になります</div>
-          </div>
-          <div class="field">
-            <label for="dependentDeduction">扶養・配偶者控除（年額・円）</label>
-            <input id="dependentDeduction" type="number" min="0" step="10000" placeholder="0" value="0" />
-            <div class="help">対象の方がいる場合に入力</div>
-          </div>
-          <div class="field">
-            <label for="otherDeduction">その他控除（生命保険・医療費など・円）</label>
-            <input id="otherDeduction" type="number" min="0" step="10000" placeholder="0" value="0" />
-            <div class="help">社会保険料以外の控除見込み</div>
-          </div>
-          <div class="field">
-            <label>控除の合計（自動計算）</label>
-            <div id="deductionTotalDisplay" style="padding:9px 10px;border-radius:9px;border:1px solid var(--border);background:#eff6ff;color:#1e3a8a;font-weight:800;text-align:right;font-size:0.95rem;">1,130,000 円</div>
-            <div class="help">※この合計に加え、国保・国民年金の年額（社会保険料控除）も税金計算で自動控除します</div>
-          </div>
-          <div class="field">
-            <label for="expectedMonthlySales">未入力月の売上見込み（円/月）</label>
-            <input id="expectedMonthlySales" type="number" min="0" step="10000" placeholder="0" value="0" />
-            <div class="help">0なら入力済み月の平均で自動計算</div>
-          </div>
+          <div class="field"><label for="basicDeduction">基礎控除</label><input id="basicDeduction" type="number" min="0" step="10000" value="480000" /></div>
+          <div class="field"><label for="idecoDeduction">iDeCo・小規模企業共済</label><input id="idecoDeduction" type="number" min="0" step="10000" value="0" /></div>
+          <div class="field"><label for="dependentDeduction">扶養・配偶者控除</label><input id="dependentDeduction" type="number" min="0" step="10000" value="0" /></div>
+          <div class="field"><label for="otherDeduction">その他控除</label><input id="otherDeduction" type="number" min="0" step="10000" value="0" /></div>
+          <div class="field"><label>控除合計</label><div id="deductionTotalDisplay" style="font-weight:800;text-align:right;">1,130,000 円</div></div>
+          <div class="field"><label for="expectedMonthlySales">未入力月売上見込み</label><input id="expectedMonthlySales" type="number" min="0" step="10000" value="0" /></div>
         </div>
-
-        <div style="margin-top:10px;padding-top:12px;border-top:1px dashed var(--border);">
-          <div style="font-size:0.82rem;font-weight:800;color:#0f172a;margin-bottom:8px;">⚡ 源泉徴収・消費税の自動予測</div>
-          <div class="grid-2">
-            <div class="field">
-              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
-                <input id="withholdingEnabled" type="checkbox" style="width:18px;height:18px;" />
-                <span>源泉徴収を自動予測（10.21%）</span>
-              </label>
-              <select id="withholdingRatio" style="width:100%;padding:8px 10px;border-radius:9px;border:1px solid var(--border);background:var(--input-bg);color:var(--text);font-size:0.88rem;margin-top:4px;">
-                <option value="100">売上の100%が源泉対象</option>
-                <option value="50">売上の50%が源泉対象</option>
-                <option value="25">売上の25%が源泉対象</option>
-              </select>
-              <div class="help">前払い分の目安。申告時の還付/追加精算を表示</div>
-            </div>
-            <div class="field">
-              <label for="consumptionTaxMode">消費税の納税見込み（自動予測）</label>
-              <select id="consumptionTaxMode" style="width:100%;padding:8px 10px;border-radius:9px;border:1px solid var(--border);background:var(--input-bg);color:var(--text);font-size:0.88rem;">
-                <option value="exempt">免税事業者（0円）</option>
-                <option value="2wari">2割特例（税込売上の約1.8%）</option>
-                <option value="simplified5">簡易課税・第5種目安（約4.5%）</option>
-              </select>
-              <label style="display:flex;align-items:center;gap:6px;cursor:pointer;margin-top:6px;font-size:0.78rem;">
-                <input id="consumptionTaxInclusiveExpense" type="checkbox" style="width:16px;height:16px;" />
-                <span>税込経理として所得税の経費に含める</span>
-              </label>
-            </div>
+        <div class="grid-2" style="margin-top:10px;">
+          <div class="field">
+            <label><input id="withholdingEnabled" type="checkbox" /> 源泉徴収を自動予測（10.21%）</label>
+            <select id="withholdingRatio" style="width:100%;padding:8px 10px;border-radius:9px;">
+              <option value="100">売上の100%</option>
+              <option value="50">売上の50%</option>
+              <option value="25">売上の25%</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="consumptionTaxMode">消費税納税見込み</label>
+            <select id="consumptionTaxMode" style="width:100%;padding:8px 10px;border-radius:9px;">
+              <option value="exempt">免税事業者（0円）</option>
+              <option value="2wari">2割特例（約1.8%）</option>
+              <option value="simplified5">簡易課税目安（約4.5%）</option>
+            </select>
+            <label style="font-size:0.78rem;"><input id="consumptionTaxInclusiveExpense" type="checkbox" /> 税込経理として経費に含める</label>
           </div>
         </div>
       </div>
-
       <div id="tabNext" class="tab-pane">
-        <div style="font-size:0.8rem;color:var(--muted);margin-bottom:10px;">
-          同じ働き方での変化を確認したいときは、売上伸び率 <strong>0%</strong>・経費想定 <strong>100%</strong> のままにしてください。
-        </div>
         <div class="grid-2">
-          <div class="field">
-            <label for="nextSalesGrowth">来年の売上伸び率（%）</label>
-            <input id="nextSalesGrowth" type="number" min="-90" max="300" step="5" placeholder="0" value="0" />
-            <div class="help">0%なら今年と同じ見込み売上</div>
-          </div>
-          <div class="field">
-            <label for="nextExpenseRatio">来年の経費想定（今年の何%）</label>
-            <input id="nextExpenseRatio" type="number" min="0" max="300" step="5" placeholder="0" value="100" />
-            <div class="help">100%なら今年と同じ経費水準</div>
-          </div>
-          <div class="field">
-            <label for="nextHealthRate">来年 国保概算料率（%）</label>
-            <input id="nextHealthRate" type="number" min="0" max="30" step="0.5" placeholder="0" value="10" />
-            <div class="help">所得割目安（＋均等割5万円）</div>
-          </div>
+          <div class="field"><label for="nextSalesGrowth">売上伸び率（%）</label><input id="nextSalesGrowth" type="number" value="0" /></div>
+          <div class="field"><label for="nextExpenseRatio">経費想定（%）</label><input id="nextExpenseRatio" type="number" value="100" /></div>
+          <div class="field"><label for="nextHealthRate">来年国保料率（%）</label><input id="nextHealthRate" type="number" value="10" /></div>
         </div>
       </div>
-
-      <div style="margin-top:14px;padding-top:12px;border-top:1px dashed var(--border);">
-        <div style="font-size:0.78rem;font-weight:700;color:var(--muted);margin-bottom:8px;">💾 バックアップ・書き出し</div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-          <button id="exportJsonBtn" type="button">JSON保存</button>
-          <button id="importJsonBtn" type="button">JSON復元</button>
-          <button id="exportCsvBtn" type="button">CSV書き出し</button>
-          <input id="importJsonFile" type="file" accept=".json,application/json" style="display:none;" />
-        </div>
-        <div id="backupStatus" style="font-size:0.74rem;color:var(--muted);margin-top:6px;"></div>
-      </div>
-
-      <div class="modal-actions" style="justify-content: space-between;">
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button id="sampleBtn" type="button">サンプル入力</button>
-          <button id="resetBtn" type="button" class="danger">リセット</button>
-        </div>
+      <div class="modal-actions">
+        <button id="sampleBtn" type="button">サンプル入力</button>
+        <button id="resetBtn" type="button" class="danger">リセット</button>
         <button id="doneSettingsBtn" type="button" class="primary">完了</button>
       </div>
     </div>
   </div>
 
-  <!-- モーダル2：毎月の売上・経費 -->
+  <!-- 売上・経費モーダル -->
   <div id="monthsModal" class="modal-backdrop">
     <div class="modal">
-      <div class="modal-header">
-        <h2>📝 毎月の売上・経費</h2>
-        <button id="closeMonthsBtn" type="button">✕</button>
-      </div>
-      <div style="font-size:0.78rem;color:var(--muted);margin-bottom:8px;">
-        タップすると0が自動で消えます。空欄のままにすると0として計算されます。
-      </div>
+      <div class="modal-header"><h2>📝 毎月の売上・経費</h2><button id="closeMonthsBtn" type="button">✕</button></div>
       <div class="table-wrap">
         <table>
-          <thead>
-            <tr>
-              <th>月</th>
-              <th class="num">売上（円）</th>
-              <th class="num">経費（円）</th>
-              <th class="num">単月利益</th>
-            </tr>
-          </thead>
+          <thead><tr><th>月</th><th class="num">売上</th><th class="num">経費</th><th class="num">利益</th></tr></thead>
           <tbody id="monthTableBody"></tbody>
         </table>
       </div>
-      <div class="modal-actions">
-        <button id="doneMonthsBtn" type="button" class="primary">完了</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- モーダル3：超大事な補足 -->
-  <div id="superNoteModal" class="modal-backdrop">
-    <div class="modal" style="max-width: 480px;">
-      <div class="modal-header">
-        <h2>💡 超大事な補足</h2>
-        <button id="closeSuperNoteBtn" type="button">✕</button>
-      </div>
-      <div class="super-note" style="margin-bottom:0;">
-        <p>
-          税率の壁を超えても<strong>全額に高い税率がかかるわけではありません</strong>（超過累進課税）。
-          また、経費を使うと税金は減りますが、出ていく現金の方が大きいため、<strong>「どうせ仕事に必要なもの」</strong>に使うのが基本です。
-        </p>
-      </div>
-      <div class="bracket-table-title">📊 所得税率の壁（課税所得ベース・目安）</div>
-      <table class="bracket-table" id="taxBracketTable">
-        <thead>
-          <tr>
-            <th>課税所得の目安</th>
-            <th class="num">税率</th>
-            <th class="num">控除額</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr data-max="1949000"><td>195万円未満</td><td class="num">5%</td><td class="num">0円</td></tr>
-          <tr data-max="3299000"><td>195万〜330万円未満</td><td class="num">10%</td><td class="num">97,500円</td></tr>
-          <tr data-max="6949000"><td>330万〜695万円未満</td><td class="num">20%</td><td class="num">427,500円</td></tr>
-          <tr data-max="8999000"><td>695万〜900万円未満</td><td class="num">23%</td><td class="num">636,000円</td></tr>
-          <tr data-max="17999000"><td>900万〜1,800万円未満</td><td class="num">33%</td><td class="num">1,536,000円</td></tr>
-          <tr data-max="39999000"><td>1,800万〜4,000万円未満</td><td class="num">40%</td><td class="num">2,796,000円</td></tr>
-          <tr data-max="9999999999"><td>4,000万円以上</td><td class="num">45%</td><td class="num">4,796,000円</td></tr>
-        </tbody>
-      </table>
-      <div style="margin-top:10px;font-size:0.74rem;color:var(--muted);line-height:1.5;">
-        ※住民税（均等割・所得割）や国民健康保険の料率・上限額は自治体や年齢などで異なるため、本アプリの金額は概算です。
-      </div>
-      <div class="modal-actions">
-        <button id="doneSuperNoteBtn" type="button" class="primary">とじる</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- モーダル4：アドバイス -->
-  <div id="adviceModal" class="modal-backdrop">
-    <div class="modal" style="max-width: 480px;">
-      <div class="modal-header">
-        <h2 id="modalAdviceTitle">🧭 今のあなたへのアドバイス</h2>
-        <button id="closeAdviceBtn" type="button">✕</button>
-      </div>
-      <div class="advice-card" style="margin-bottom:0;">
-        <p id="modalAdviceText" class="advice-text">売上と経費を入力すると、節税のために無理な経費を使うべきかどうかの目安が表示されます。</p>
-      </div>
-      <div class="modal-actions">
-        <button id="doneAdviceBtn" type="button" class="primary">とじる</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- モーダル5：経費率の目安チェック -->
-  <div id="expenseRatioModal" class="modal-backdrop">
-    <div class="modal" style="max-width: 480px;">
-      <div class="modal-header">
-        <h2>💡 経費率の目安チェック（平均比較）</h2>
-        <button id="closeExpenseRatioBtn" type="button">✕</button>
-      </div>
-      <div id="expenseRatioBox" style="background:#f8fafc;border:1px solid var(--border);border-radius:12px;padding:12px 14px;font-size:0.83rem;">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;flex-wrap:wrap;">
-          <strong>判定結果</strong>
-          <span id="expenseRatioBadge" style="display:inline-block;padding:2px 9px;border-radius:999px;font-size:0.74rem;font-weight:800;background:#e2e8f0;color:#334155;">未入力</span>
-        </div>
-        <div id="expenseRatioSummary" style="font-weight:700;margin-bottom:4px;">現在の経費率：—</div>
-        <p id="expenseRatioText" style="margin:0 0 10px;color:#475569;line-height:1.55;">
-          売上と経費を入力すると、一般的なフリーランス・個人事業主の経費率の目安（目安：20〜40%前後）と比べた判定を表示します。
-        </p>
-        <div style="margin-bottom:10px;">
-          <label for="industryPresetSelect" style="display:block;font-size:0.76rem;font-weight:700;color:#334155;margin-bottom:6px;">🏷️ 業種タイプで目安を切り替え</label>
-          <select id="industryPresetSelect" style="width:100%;padding:8px 10px;border-radius:9px;border:1px solid var(--border);background:#fff;color:var(--text);font-size:0.86rem;font-weight:600;">
-            <option value="general">標準 (20〜40%)</option>
-            <option value="it">IT・制作・コンサル (15〜35%)</option>
-            <option value="retail">物販・店舗・仕入あり (40〜70%)</option>
-          </select>
-        </div>
-        <div style="border-top:1px dashed var(--border);padding-top:8px;">
-          <div style="font-size:0.78rem;font-weight:700;color:#334155;margin-bottom:6px;">📊 判定の目安</div>
-          <div style="display:flex;flex-direction:column;gap:5px;font-size:0.76rem;">
-            <div data-ratio-tier="low" style="display:flex;justify-content:space-between;gap:8px;padding:6px 8px;border-radius:8px;background:#fff;border:1px solid var(--border);">
-              <span id="tierLowLabel"><strong>20%未満</strong>：まだ余裕あり</span>
-              <span style="color:#64748b;">必要なら使える</span>
-            </div>
-            <div data-ratio-tier="good" style="display:flex;justify-content:space-between;gap:8px;padding:6px 8px;border-radius:8px;background:#fff;border:1px solid var(--border);">
-              <span id="tierGoodLabel"><strong>20〜40%</strong>：ちょうどいい水準</span>
-              <span style="color:#64748b;">バランス良好</span>
-            </div>
-            <div data-ratio-tier="mid" style="display:flex;justify-content:space-between;gap:8px;padding:6px 8px;border-radius:8px;background:#fff;border:1px solid var(--border);">
-              <span id="tierMidLabel"><strong>40%超〜60%</strong>：やや使い過ぎ注意</span>
-              <span style="color:#64748b;">固定費見直し目安</span>
-            </div>
-            <div data-ratio-tier="high" style="display:flex;justify-content:space-between;gap:8px;padding:6px 8px;border-radius:8px;background:#fff;border:1px solid var(--border);">
-              <span id="tierHighLabel"><strong>60%超</strong>：使い過ぎ注意</span>
-              <span style="color:#64748b;">現金温存優先</span>
-            </div>
-          </div>
-          <div id="industryNoteText" style="margin-top:6px;font-size:0.72rem;color:#64748b;">
-            ※業種で大きく変わります（上のプルダウンであなたの業種に近い基準へ切り替えられます）。
-          </div>
-        </div>
-      </div>
-      <div class="modal-actions">
-        <button id="doneExpenseRatioBtn" type="button" class="primary">とじる</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- モーダル6：取説・ご注意 -->
-  <div id="manualModal" class="modal-backdrop">
-    <div class="modal" style="max-width: 560px;">
-      <div class="modal-header">
-        <h2>📖 取説・ご注意</h2>
-        <button id="closeManualBtn" type="button">✕</button>
-      </div>
-
-      <div class="manual-section manual-warn">
-        <h3>⚠️ あくまで「予測」です（実際とは異なります）</h3>
-        <ul>
-          <li>本アプリの金額は、入力された売上・経費・設定をもとにした<strong>概算シミュレーション</strong>です。</li>
-          <li>住民税・国保の料率や上限、控除、青色申告要件、特例、自治体ごとのルールは反映しきれないため、実際の納税額や手残りとズレます。</li>
-          <li><strong>消費税・源泉徴収</strong>は、入力された<strong>売上からの予測（概算）</strong>です。実際のインボイス・課税取引区分・源泉対象案件の金額とは異なる場合があります。</li>
-          <li>確定申告や資金繰りの最終判断は、税理士・自治体・公式案内をご確認ください。</li>
-          <li><strong>免責事項</strong>：本アプリの利用および算出結果によって生じるいかなる損害・トラブルについても、一切の責任を負いません。</li>
-        </ul>
-      </div>
-
-      <div class="manual-section">
-        <h3>🧭 使い方</h3>
-        <ul style="list-style:none;padding-left:0;">
-          <li><strong>① まずは「⚙️ 設定」から必要な項目を入力</strong>：住民税・国保の年額、国民年金（初期値は0円）、控除、申告区分、来年見込みの前提を入れます。</li>
-          <li><strong>② 「🗓️ 毎月の売上と経費」を入力</strong>：月ごとの売上・経費を入れます（最初は0円スタート。1ヶ月分だけでもOKです）。</li>
-          <li><strong>③ 今年 / 来年を見比べる</strong>：横スワイプ、または「来年へ → / ← 今年へ」ボタンで切り替えます。</li>
-          <li><strong>④ 「⚡ / 🧪 おためし」で追加経費をチェック</strong>：＋0円・＋5万円・＋10万円・＋30万円や自由入力で、手残りや注意表示を確認します。</li>
-          <li><strong>⑤ 「💡 経費率の目安チェック（平均比較）」で確認</strong>：業種プルダウンで目安を切り替え、使い過ぎになっていないか見ます。</li>
-        </ul>
-      </div>
-
-      <div class="manual-section">
-        <h3>💬 税金・国保のQ&amp;A（使い方・仕様）</h3>
-        <ul>
-          <li><strong>使い方</strong>：画面下部の「💬 税金・国保のQ&amp;A」ボタンを開き、よくある質問のボタンをタップするか、入力欄に質問を入れて「質問する」（またはEnter）を押します。</li>
-          <li><strong>回答の仕組み（仕様）</strong>：入力済みの売上・経費・住民税・国保・国民年金・控除などの数値をもとに、アプリ内で自動計算して回答します（外部サーバーへは送信されません）。</li>
-          <li><strong>対応している主な質問</strong>：来年の住民税が上がる理由、国保が下がる条件、住民税を下げる対策、経費を増やすと得か損か、控除のチェックなど。それ以外の質問は現在の数値サマリーを表示します。</li>
-          <li><strong>外部AIへの相談用コピー</strong>：「📋 入力値＋質問をAI用にコピー」を押すと、現在の入力値と質問文をまとめてクリップボードにコピーでき、そのままGemini等に貼り付けて詳しい相談ができます。</li>
-          <li><strong>源泉徴収・消費税の自動予測</strong>：「設定」から源泉徴収のON/OFF（対象割合）と消費税区分（免税・2割特例・簡易課税）を選ぶと、売上から納税・精算の目安を自動表示します。</li>
-        </ul>
-      </div>
-
-      <div class="manual-section">
-        <h3>💾 保存の仕組みと外部流出の注意点</h3>
-        <ul>
-          <li><strong>自動保存（localStorage）</strong>：お使いのブラウザ内に保存されます。アプリ自体から外部サーバーへ送信する仕組みはありません。</li>
-          <li><strong>JSON保存 / CSV書き出し</strong>：端末側でファイルを生成してダウンロードします（端末フォルダへ自動上書き保存はしません）。</li>
-          <li><strong>流出リスクを減らすコツ</strong>：iCloud Drive・Google Driveなどのクラウド同期フォルダにJSONを置きっぱなしにしない、共有端末で使わない、チャットやメールへの誤添付に注意する、が安心です。</li>
-          <li><strong>責任範囲について</strong>：保存データの消失・破損・流出や、本アプリを使用して起こる一切の事柄について、責任を負いません。</li>
-        </ul>
-      </div>
-
-      <div class="modal-actions">
-        <button id="doneManualBtn" type="button" class="primary">とじる</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- モーダル7：税金・国保 Q&A -->
-  <div id="qaModal" class="modal-backdrop">
-    <div class="modal" style="max-width: 560px;">
-      <div class="modal-header">
-        <h2>💬 税金・国保のQ&amp;A</h2>
-        <button id="closeQaBtn" type="button">✕</button>
-      </div>
-      <div style="font-size:0.8rem;color:var(--muted);margin-bottom:10px;">
-        下のボタンをタップするか、質問を入力してください。今の入力数値（売上・経費・住民税・国保など）をもとに回答します。
-      </div>
-      <div class="qa-chips" id="qaChips">
-        <button type="button" class="qa-chip" data-q="どうして来年住民税が上がるの？">どうして住民税が上がる？</button>
-        <button type="button" class="qa-chip" data-q="国保が下がる条件は？">国保が下がる条件は？</button>
-        <button type="button" class="qa-chip" data-q="住民税を下げるにはどうしたらいい？">住民税を下げる方法</button>
-        <button type="button" class="qa-chip" data-q="経費を増やすと得？損？">経費を増やすと得？</button>
-        <button type="button" class="qa-chip" data-q="今の控除で足りてないものは？">控除のチェック</button>
-        <button type="button" class="qa-chip" data-q="源泉徴収と還付の仕組みを教えて">源泉徴収と還付</button>
-        <button type="button" class="qa-chip" data-q="消費税の見込み額はどう計算してる？">消費税の見込み</button>
-      </div>
-      <div class="qa-input-row">
-        <input id="qaInput" type="text" placeholder="例：来年の国保が高くなる理由は？" />
-        <button id="qaAskBtn" type="button" class="primary">質問する</button>
-      </div>
-      <div id="qaAnswerBox" class="qa-answer-box">ここに回答が表示されます。上のボタンか入力欄から質問してみてください。</div>
-      <div class="qa-copy-row">
-        <span id="qaCopyStatus" class="qa-copy-status">※細かい制度判定は外部AIでも確認できます</span>
-        <button id="qaCopyBtn" type="button">📋 入力値＋質問をAI用にコピー</button>
-      </div>
-      <div class="modal-actions">
-        <button id="doneQaBtn" type="button" class="primary">とじる</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- モーダル8：消費税（別枠）の解説 -->
-  <div id="consumptionNoteModal" class="modal-backdrop">
-    <div class="modal" style="max-width: 480px;">
-      <div class="modal-header">
-        <h2>💡 消費税納税見込み（別枠）とは？</h2>
-        <button id="closeConsumptionNoteBtn" type="button">✕</button>
-      </div>
-      <div class="super-note" style="margin-bottom:0;">
-        <p style="margin-bottom:8px;">
-          <strong>（別枠）</strong>とは、上の「今年/翌年払う税等（所得税＋住民税＋国保＋国民年金）」の合計には<strong>含めず、別に計算して表示している</strong>という意味です。
-        </p>
-        <ul style="margin:0;padding-left:18px;font-size:0.84rem;line-height:1.6;">
-          <li>消費税は「お客様から預かった税金から納めるもの」で、所得税などとは性質が異なるため分けて表示しています。</li>
-          <li>一番上の<strong>「年間見込みの手残り」</strong>の計算では、消費税の納税見込み額もきちんと差し引かれています。</li>
-          <li>免税事業者の設定なら 0 円になります。</li>
-        </ul>
-      </div>
-      <div class="modal-actions">
-        <button id="doneConsumptionNoteBtn" type="button" class="primary">とじる</button>
-      </div>
+      <div class="modal-actions"><button id="doneMonthsBtn" type="button" class="primary">完了</button></div>
     </div>
   </div>
 
   <script>
     const STORAGE_KEY = "cashflow_swipe_data";
-    const LEGACY_KEYS = ["cashflow_swipe_v31", "cashflow_swipe_v30", "cashflow_swipe_v29", "cashflow_swipe_v28", "cashflow_swipe_v27"];
     const TAX_BRACKETS = [
       { max: 1949000, rate: 0.05, deduction: 0 },
       { max: 3299000, rate: 0.10, deduction: 97500 },
@@ -1572,373 +500,113 @@
 
     function defaultState() {
       return {
-        isFlipped: false,
-        fixedResidentTaxYear: 0,
-        fixedHealthInsYear: 0,
-        nationalPensionMonthly: 0,
-        filingType: "blue65",
-        withholdingEnabled: false,
-        withholdingRatio: 100,
-        consumptionTaxMode: "exempt",
-        consumptionTaxInclusiveExpense: false,
-        basicDeduction: 480000,
-        idecoDeduction: 0,
-        dependentDeduction: 0,
-        otherDeduction: 0,
-        deductionTotal: 1130000,
-        expectedMonthlySales: 0,
-        nextSalesGrowth: 0,
-        nextExpenseRatio: 100,
-        nextHealthRate: 10,
-        industryPreset: "general",
+        isFlipped: false, fixedResidentTaxYear: 0, fixedHealthInsYear: 0, nationalPensionMonthly: 0,
+        filingType: "blue65", withholdingEnabled: false, withholdingRatio: 100,
+        consumptionTaxMode: "exempt", consumptionTaxInclusiveExpense: false,
+        basicDeduction: 480000, idecoDeduction: 0, dependentDeduction: 0, otherDeduction: 0,
+        deductionTotal: 1130000, expectedMonthlySales: 0, nextSalesGrowth: 0, nextExpenseRatio: 100, nextHealthRate: 10,
         months: Array.from({ length: 12 }, (_, i) => ({ month: i + 1, sales: 0, expense: 0 }))
       };
     }
 
-    let state = loadState();
-    let simAddExpense = 0;
-    let curSimAddExpense = 0;
+    let state = Object.assign(defaultState(), JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"));
+    if (!Array.isArray(state.months) || state.months.length !== 12) state = defaultState();
+    let simAddExpense = 0, curSimAddExpense = 0;
 
-    function loadState() {
-      try {
-        let raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) {
-          for (const k of LEGACY_KEYS) {
-            const old = localStorage.getItem(k);
-            if (old) {
-              raw = old;
-              localStorage.setItem(STORAGE_KEY, old);
-              break;
-            }
-          }
-        }
-        if (!raw) return defaultState();
-        const parsed = JSON.parse(raw);
-        if (!parsed.months || parsed.months.length !== 12) return defaultState();
-        return Object.assign(defaultState(), parsed);
-      } catch {
-        return defaultState();
-      }
-    }
-
-    function setBackupStatus(msg) {
-      const st = document.getElementById("backupStatus");
-      if (st) st.textContent = msg;
-    }
-
-    function downloadJsonBackup() {
-      const now = new Date();
-      const y = now.getFullYear();
-      const m = String(now.getMonth() + 1).padStart(2, "0");
-      const d = String(now.getDate()).padStart(2, "0");
-      const filename = `cashflow-backup-${y}${m}${d}.json`;
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      setBackupStatus(`保存しました（${filename}）`);
-    }
-
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
-
-    function fmt(n) {
-      return Math.round(n).toLocaleString("ja-JP") + " 円";
-    }
-
-    function getFilingDeduction(type) {
-      if (type === "blue65") return 650000;
-      if (type === "blue55") return 550000;
-      if (type === "blue10") return 100000;
-      return 0;
-    }
-
+    const fmt = n => Math.round(n).toLocaleString("ja-JP") + " 円";
+    const getFilingDeduction = t => t === "blue65" ? 650000 : t === "blue55" ? 550000 : t === "blue10" ? 100000 : 0;
     function recalcDeductionTotal() {
-      const total =
-        getFilingDeduction(state.filingType) +
-        Math.max(0, Number(state.basicDeduction) || 0) +
-        Math.max(0, Number(state.idecoDeduction) || 0) +
-        Math.max(0, Number(state.dependentDeduction) || 0) +
-        Math.max(0, Number(state.otherDeduction) || 0);
+      const total = getFilingDeduction(state.filingType) + (state.basicDeduction||0) + (state.idecoDeduction||0) + (state.dependentDeduction||0) + (state.otherDeduction||0);
       state.deductionTotal = total;
-      const el = document.getElementById("deductionTotalDisplay");
-      if (el) el.textContent = fmt(total);
-      return total;
+      document.getElementById("deductionTotalDisplay").textContent = fmt(total);
     }
-
-    function calcConsumptionTaxEst(sales, mode) {
-      const s = Math.max(0, Number(sales) || 0);
-      const vatInSales = s * (0.10 / 1.10);
-      if (mode === "2wari") return vatInSales * 0.20;
-      if (mode === "simplified5") return vatInSales * 0.50;
-      return 0;
-    }
-
-    function calcWithholdingEst(sales, enabled, ratioPct) {
-      if (!enabled) return 0;
-      const s = Math.max(0, Number(sales) || 0);
-      const r = Math.max(0, Math.min(100, Number(ratioPct) || 0)) / 100;
-      return s * r * 0.1021;
-    }
-
-    function formatSettlement(incomeTax, withholding) {
-      const diff = incomeTax - withholding;
-      const wStr = Math.round(withholding).toLocaleString("ja-JP") + "円";
-      if (withholding <= 0) return `0円 / 0円`;
-      if (diff < 0) return `${wStr} / +${Math.round(Math.abs(diff)).toLocaleString("ja-JP")}円`;
-      return `${wStr} / -${Math.round(diff).toLocaleString("ja-JP")}円`;
-    }
-
+    const calcConsumptionTaxEst = (s, m) => m === "2wari" ? s*(0.10/1.10)*0.2 : m === "simplified5" ? s*(0.10/1.10)*0.5 : 0;
+    const calcWithholdingEst = (s, en, r) => en ? s * ((Number(r)||0)/100) * 0.1021 : 0;
     function calcIncomeTax(taxable) {
-      const floored = Math.floor(Math.max(0, taxable) / 1000) * 1000;
-      const b = TAX_BRACKETS.find(x => floored <= x.max) || TAX_BRACKETS[TAX_BRACKETS.length - 1];
-      const base = Math.max(0, Math.floor(floored * b.rate - b.deduction));
+      const f = Math.floor(Math.max(0, taxable) / 1000) * 1000;
+      const b = TAX_BRACKETS.find(x => f <= x.max) || TAX_BRACKETS[TAX_BRACKETS.length - 1];
+      const base = Math.max(0, Math.floor(f * b.rate - b.deduction));
       return base + Math.floor(base * 0.021);
     }
-
-    function getTaxBracketInfo(taxable) {
-      const val = Math.max(0, taxable);
-      const floored = Math.floor(val / 1000) * 1000;
-      let prevMax = 0;
-      for (let i = 0; i < TAX_BRACKETS.length; i++) {
-        const b = TAX_BRACKETS[i];
-        if (floored <= b.max) {
-          const pct = Math.round(b.rate * 100);
-          if (b.max === Infinity) {
-            return { pct, nextText: "最高税率ゾーン（45%）", progress: 100 };
-          }
-          const nextRate = Math.round(TAX_BRACKETS[i + 1].rate * 100);
-          const remain = Math.max(0, (b.max + 1000) - floored);
-          const span = Math.max(1, (b.max + 1000) - prevMax);
-          const progress = Math.min(100, Math.max(0, ((floored - prevMax) / span) * 100));
-          return {
-            pct,
-            nextText: `次の壁(${nextRate}%)まで あと ${fmt(remain)}`,
-            progress
-          };
-        }
-        prevMax = b.max + 1000;
-      }
-      return { pct: 5, nextText: "次の壁まで あと 1,950,000 円", progress: 0 };
-    }
-
-    function updateTaxBracketUI(prefix, taxable) {
-      const info = getTaxBracketInfo(taxable);
-      document.getElementById(prefix + "TaxRate").textContent =
-        taxable <= 0 ? "所得税率 0%（非課税）" : `所得税率 ${info.pct}%`;
-      document.getElementById(prefix + "TaxNext").textContent =
-        taxable <= 0 ? "課税所得 0 円（控除内）" : info.nextText;
-      document.getElementById(prefix + "TaxFill").style.width =
-        `${taxable <= 0 ? 0 : info.progress}%`;
-    }
-
-    function calcResidentFromTaxable(taxable) {
-      if (taxable <= 0) return 0;
-      return Math.floor(Math.floor(taxable / 1000) * 1000 * 0.10) + 5000;
-    }
-
-    function calcHealthFromTaxable(taxable, ratePct) {
-      if (taxable <= 0) return 0;
-      const r = Math.max(0, Number(ratePct) || 0) / 100;
-      return Math.min(1060000, Math.floor(taxable * r) + 50000);
-    }
-
-    function bindZeroClear(input) {
-      input.addEventListener("focus", () => {
-        if (input.value === "0") input.value = "";
-      });
-      input.addEventListener("blur", () => {
-        if (input.value.trim() === "") input.value = "0";
-      });
-    }
-
-    let dragStartX = 0;
-    let dragDeltaX = 0;
-    let isDragging = false;
-
-    function applyTrackOffset(extraPx = 0) {
-      const track = document.getElementById("swipeTrack");
-      const basePct = state.isFlipped ? -50 : 0;
-      if (extraPx === 0) {
-        track.style.transform = `translate3d(${basePct}%, 0, 0)`;
-      } else {
-        track.style.transform = `translate3d(calc(${basePct}% + ${extraPx}px), 0, 0)`;
-      }
-    }
-
-    function syncFlipUI() {
-      const badge = document.getElementById("flipBadge");
-      const status = document.getElementById("flipStatusText");
-      const btn = document.getElementById("flipBtn");
-      const dotCur = document.getElementById("dotCur");
-      const dotNext = document.getElementById("dotNext");
-
-      document.body.classList.toggle("mode-next", state.isFlipped);
-      applyTrackOffset(0);
-
-      dotCur.classList.toggle("active", !state.isFlipped);
-      dotNext.classList.toggle("active", state.isFlipped);
-
-      if (state.isFlipped) {
-        badge.textContent = "来年";
-        badge.classList.add("is-next");
-        status.textContent = "来年の着地見込み（翌年反映ベース）";
-        btn.textContent = "← 今年へ";
-        btn.classList.add("is-next");
-      } else {
-        badge.textContent = "今年";
-        badge.classList.remove("is-next");
-        status.textContent = "今年の着地見込み（現金ベース）";
-        btn.textContent = "来年へ →";
-        btn.classList.remove("is-next");
-      }
-    }
-
-    function syncInputs() {
-      document.getElementById("fixedResidentTaxYear").value = state.fixedResidentTaxYear;
-      document.getElementById("fixedHealthInsYear").value = state.fixedHealthInsYear;
-      document.getElementById("nationalPensionMonthly").value = state.nationalPensionMonthly;
-      document.getElementById("filingType").value = state.filingType;
-      document.getElementById("basicDeduction").value = state.basicDeduction;
-      document.getElementById("idecoDeduction").value = state.idecoDeduction;
-      document.getElementById("dependentDeduction").value = state.dependentDeduction;
-      document.getElementById("otherDeduction").value = state.otherDeduction;
-      recalcDeductionTotal();
-      document.getElementById("expectedMonthlySales").value = state.expectedMonthlySales;
-      document.getElementById("nextSalesGrowth").value = state.nextSalesGrowth;
-      document.getElementById("nextExpenseRatio").value = state.nextExpenseRatio;
-      document.getElementById("nextHealthRate").value = state.nextHealthRate;
-      document.getElementById("withholdingEnabled").checked = Boolean(state.withholdingEnabled);
-      document.getElementById("withholdingRatio").value = String(state.withholdingRatio || 100);
-      document.getElementById("consumptionTaxMode").value = state.consumptionTaxMode || "exempt";
-      document.getElementById("consumptionTaxInclusiveExpense").checked = Boolean(state.consumptionTaxInclusiveExpense);
-    }
-
-    function buildTable() {
-      const tbody = document.getElementById("monthTableBody");
-      tbody.innerHTML = "";
-      state.months.forEach((m, idx) => {
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td>${m.month}月</td>
-          <td class="num"><input type="number" min="0" step="1000" placeholder="0" data-idx="${idx}" data-field="sales" value="${m.sales}" /></td>
-          <td class="num"><input type="number" min="0" step="1000" placeholder="0" data-idx="${idx}" data-field="expense" value="${m.expense}" /></td>
-          <td class="num" id="profit-${idx}">${fmt(m.sales - m.expense)}</td>
-        `;
-        tbody.appendChild(tr);
-      });
-      tbody.querySelectorAll("input").forEach(input => {
-        bindZeroClear(input);
-        input.addEventListener("input", e => {
-          const idx = Number(e.target.dataset.idx);
-          const field = e.target.dataset.field;
-          const raw = e.target.value;
-          state.months[idx][field] = raw === "" ? 0 : Math.max(0, Number(raw) || 0);
-          saveState();
-          updateAll();
-        });
-      });
-    }
+    const calcResidentFromTaxable = t => t <= 0 ? 0 : Math.floor(Math.floor(t/1000)*1000*0.1) + 5000;
+    const calcHealthFromTaxable = (t, r) => t <= 0 ? 0 : Math.min(1060000, Math.floor(t * ((Number(r)||0)/100)) + 50000);
 
     function computeCurrent() {
       const filled = state.months.filter(m => m.sales > 0);
       const filledExp = state.months.filter(m => m.expense > 0);
-      const totalSalesActual = state.months.reduce((s, m) => s + m.sales, 0);
-      const totalExpenseActual = state.months.reduce((s, m) => s + m.expense, 0);
-      const emptyCount = 12 - filled.length;
-      const emptyExpCount = 12 - filledExp.length;
-      const avgSales = filled.length > 0 ? totalSalesActual / filled.length : 0;
-      const avgExpense = filledExp.length > 0 ? totalExpenseActual / filledExp.length : 0;
-      const estMonth = state.expectedMonthlySales > 0 ? state.expectedMonthlySales : avgSales;
-      const sales = totalSalesActual + estMonth * emptyCount;
-      const expense = totalExpenseActual + avgExpense * emptyExpCount;
-
-      const resident = Math.max(0, Number(state.fixedResidentTaxYear) || 0);
-      const health = Math.max(0, Number(state.fixedHealthInsYear) || 0);
-      const pension = Math.max(0, Number(state.nationalPensionMonthly) || 0) * 12;
-
+      const salesAct = state.months.reduce((s,m)=>s+m.sales,0);
+      const expAct = state.months.reduce((s,m)=>s+m.expense,0);
+      const estM = state.expectedMonthlySales > 0 ? state.expectedMonthlySales : (filled.length ? salesAct/filled.length : 0);
+      const sales = salesAct + estM * (12 - filled.length);
+      const expense = expAct + (filledExp.length ? expAct/filledExp.length : 0) * (12 - filledExp.length);
+      const resident = state.fixedResidentTaxYear||0, health = state.fixedHealthInsYear||0, pension = (state.nationalPensionMonthly||0)*12;
       const consumptionTax = calcConsumptionTaxEst(sales, state.consumptionTaxMode);
       const withholding = calcWithholdingEst(sales, state.withholdingEnabled, state.withholdingRatio);
-      const expenseForTax = expense + (state.consumptionTaxInclusiveExpense ? consumptionTax : 0);
-      const socialInsuranceDeduction = health + pension;
-      const taxable = Math.max(0, sales - expenseForTax - state.deductionTotal - socialInsuranceDeduction);
+      const taxable = Math.max(0, sales - (expense + (state.consumptionTaxInclusiveExpense ? consumptionTax : 0)) - state.deductionTotal - (health + pension));
       const incomeTax = calcIncomeTax(taxable);
-      const netCash = sales - expense - incomeTax - resident - health - pension - consumptionTax;
-      return { totalSalesActual, totalExpenseActual, sales, expense, taxable, incomeTax, resident, health, pension, consumptionTax, withholding, netCash };
+      return { sales, expense, taxable, incomeTax, resident, health, pension, consumptionTax, withholding, netCash: sales - expense - incomeTax - resident - health - pension - consumptionTax };
     }
 
-    function computeNext(addExpense) {
+    function computeNext(addExp) {
       const cur = computeCurrent();
-      const curExpWithAdd = cur.expense + addExpense;
-      const curSocialDeduction = cur.health + cur.pension;
-      const curTaxableWithAdd = Math.max(0, cur.sales - curExpWithAdd - state.deductionTotal - curSocialDeduction);
-
-      const growth = (Number(state.nextSalesGrowth) || 0) / 100;
-      const expRatio = Math.max(0, Number(state.nextExpenseRatio) || 0) / 100;
-      const nextSales = Math.max(0, cur.sales * (1 + growth));
-      const nextExpense = Math.max(0, curExpWithAdd * expRatio);
-      const nextResident = calcResidentFromTaxable(curTaxableWithAdd);
-      const nextHealth = calcHealthFromTaxable(curTaxableWithAdd, state.nextHealthRate);
+      const curTaxable = Math.max(0, cur.sales - (cur.expense + addExp) - state.deductionTotal - (cur.health + cur.pension));
+      const nextSales = Math.max(0, cur.sales * (1 + (state.nextSalesGrowth||0)/100));
+      const nextExpense = Math.max(0, (cur.expense + addExp) * (state.nextExpenseRatio||100)/100);
+      const nextResident = calcResidentFromTaxable(curTaxable);
+      const nextHealth = calcHealthFromTaxable(curTaxable, state.nextHealthRate);
       const nextConsumptionTax = calcConsumptionTaxEst(nextSales, state.consumptionTaxMode);
       const nextWithholding = calcWithholdingEst(nextSales, state.withholdingEnabled, state.withholdingRatio);
-      const nextExpenseForTax = nextExpense + (state.consumptionTaxInclusiveExpense ? nextConsumptionTax : 0);
-      const nextSocialDeduction = nextHealth + cur.pension;
-      const nextTaxable = Math.max(0, nextSales - nextExpenseForTax - state.deductionTotal - nextSocialDeduction);
+      const nextTaxable = Math.max(0, nextSales - (nextExpense + (state.consumptionTaxInclusiveExpense ? nextConsumptionTax : 0)) - state.deductionTotal - (nextHealth + cur.pension));
       const nextIncomeTax = calcIncomeTax(nextTaxable);
-      const nextNetCash = nextSales - nextExpense - nextIncomeTax - nextResident - nextHealth - cur.pension - nextConsumptionTax;
-      return {
-        sales: nextSales,
-        expense: nextExpense,
-        incomeTax: nextIncomeTax,
-        resident: nextResident,
-        health: nextHealth,
-        pension: cur.pension,
-        consumptionTax: nextConsumptionTax,
-        withholding: nextWithholding,
-        netCash: nextNetCash,
-        taxTotal: nextIncomeTax + nextResident + nextHealth + nextConsumptionTax
-      };
+      return { sales: nextSales, expense: nextExpense, taxable: nextTaxable, incomeTax: nextIncomeTax, resident: nextResident, health: nextHealth, pension: cur.pension, consumptionTax: nextConsumptionTax, withholding: nextWithholding, netCash: nextSales - nextExpense - nextIncomeTax - nextResident - nextHealth - cur.pension - nextConsumptionTax };
     }
 
+    // 修正ポイント：源泉・消費税をバー幅と凡例に確実に反映
     function setBar(prefix, data) {
       const barCash = Math.max(0, data.netCash);
       const consumptionTax = Math.max(0, Number(data.consumptionTax) || 0);
       const withholding = Math.max(0, Number(data.withholding) || 0);
-      const withholdingNet = Math.max(0, data.incomeTax - withholding);
-      const prepaidUsed = Math.min(data.incomeTax, withholding);
-      const barIncomeTax = withholding > 0 ? prepaidUsed : data.incomeTax;
-      const denom = Math.max(1, data.sales, barCash + data.expense + barIncomeTax + withholdingNet + data.resident + data.health + data.pension + consumptionTax);
+      const incomeTax = Math.max(0, Number(data.incomeTax) || 0);
+      const hasWithholding = withholding > 0;
+      const prepaidUsed = hasWithholding ? Math.min(incomeTax, withholding) : 0;
+      const barIncomeTax = hasWithholding ? prepaidUsed : incomeTax;
+      const withholdingNet = hasWithholding ? Math.max(0, incomeTax - withholding) : 0;
+
+      const totalParts = barCash + data.expense + barIncomeTax + withholdingNet + data.resident + data.health + data.pension + consumptionTax;
+      const denom = Math.max(1, data.sales, totalParts);
+      const pct = v => v > 0 ? `${Math.max((v / denom) * 100, 1.2)}%` : "0%";
+
       document.getElementById(prefix + "SegCash").style.width = `${(barCash / denom) * 100}%`;
       document.getElementById(prefix + "SegExpense").style.width = `${(data.expense / denom) * 100}%`;
-      document.getElementById(prefix + "SegIncomeTax").style.width = `${(barIncomeTax / denom) * 100}%`;
-      document.getElementById(prefix + "SegResident").style.width = `${(data.resident / denom) * 100}%`;
-      document.getElementById(prefix + "SegHealth").style.width = `${(data.health / denom) * 100}%`;
-      document.getElementById(prefix + "SegPension").style.width = `${(data.pension / denom) * 100}%`;
+      document.getElementById(prefix + "SegIncomeTax").style.width = pct(barIncomeTax);
+      document.getElementById(prefix + "SegResident").style.width = pct(data.resident);
+      document.getElementById(prefix + "SegHealth").style.width = pct(data.health);
+      document.getElementById(prefix + "SegPension").style.width = pct(data.pension);
+
       const segW = document.getElementById(prefix + "SegWithholdingNet");
-      if (segW) segW.style.width = `${(withholdingNet / denom) * 100}%`;
+      if (segW) {
+        segW.style.width = pct(hasWithholding ? withholding : 0);
+        segW.title = hasWithholding ? `源泉徴収見込み ${fmt(withholding)}（差引 ${fmt(incomeTax - withholding)}）` : "源泉徴収（OFF）";
+      }
       const segC = document.getElementById(prefix + "SegConsumptionTax");
-      if (segC) segC.style.width = `${(consumptionTax / denom) * 100}%`;
+      if (segC) {
+        segC.style.width = pct(consumptionTax);
+        segC.title = `消費税納税見込み ${fmt(consumptionTax)}`;
+      }
 
       document.getElementById(prefix + "LegCash").textContent = fmt(data.netCash);
       document.getElementById(prefix + "LegExpense").textContent = fmt(data.expense);
-      document.getElementById(prefix + "LegIncomeTax").textContent = fmt(data.incomeTax);
+      document.getElementById(prefix + "LegIncomeTax").textContent = fmt(incomeTax);
       document.getElementById(prefix + "LegResident").textContent = fmt(data.resident);
       document.getElementById(prefix + "LegHealth").textContent = fmt(data.health);
       document.getElementById(prefix + "LegPension").textContent = fmt(data.pension);
+
       const legW = document.getElementById(prefix + "LegWithholdingNet");
       if (legW) {
-        if (withholding <= 0) {
-          legW.textContent = fmt(data.incomeTax);
-        } else {
-          const refund = Math.max(0, withholding - data.incomeTax);
-          const netPaid = Math.max(0, withholding - refund);
-          legW.textContent = fmt(netPaid);
+        if (!hasWithholding) legW.textContent = "0 円（OFF）";
+        else {
+          const diff = incomeTax - withholding;
+          legW.textContent = diff < 0 ? `還付 +${fmt(Math.abs(diff))}` : `追加 ${fmt(diff)}`;
         }
       }
       const legC = document.getElementById(prefix + "LegConsumptionTax");
@@ -1946,760 +614,82 @@
     }
 
     function updateAll() {
-      syncFlipUI();
       recalcDeductionTotal();
+      document.body.classList.toggle("mode-next", state.isFlipped);
+      document.getElementById("swipeTrack").style.transform = `translate3d(${state.isFlipped ? -50 : 0}%,0,0)`;
+      document.getElementById("flipBadge").textContent = state.isFlipped ? "来年" : "今年（表面）";
+      document.getElementById("flipBadge").classList.toggle("is-next", state.isFlipped);
+      document.getElementById("flipBtn").textContent = state.isFlipped ? "← 今年へ" : "🔄 来年へ裏返す";
 
-      const pension = Math.max(0, Number(state.nationalPensionMonthly) || 0) * 12;
-      document.getElementById("pensionHelp").textContent = `年額換算：${fmt(pension)}`;
-
-      state.months.forEach((m, i) => {
-        const el = document.getElementById(`profit-${i}`);
-        if (el) el.textContent = fmt(m.sales - m.expense);
-      });
-
-      // 表面：今年
       const cur = computeCurrent();
-      const curHeroEl = document.getElementById("curHeroCash");
-      curHeroEl.textContent = fmt(cur.netCash);
-      curHeroEl.classList.toggle("is-negative", cur.netCash < 0);
-      const curWarnEl = document.getElementById("curCashWarning");
-      const curWarnText = document.getElementById("curCashWarningText");
-      const curOperatingDeficit = cur.sales > 0 && (cur.sales - cur.expense) < 0;
-      if (cur.netCash < 0 || curOperatingDeficit) {
-        curWarnEl.classList.add("show");
-        if (curOperatingDeficit && cur.netCash < 0) {
-          curWarnText.textContent = `経費が売上を上回り（赤字 ${fmt(cur.sales - cur.expense)}）、税等込みで手残りもマイナス（${fmt(cur.netCash)}）です。`;
-        } else if (curOperatingDeficit) {
-          curWarnText.textContent = `経費が売上を上回っています（赤字 ${fmt(cur.sales - cur.expense)}）。追加支出は控えめにしてください。`;
-        } else {
-          curWarnText.textContent = `税・社会保険料を含めると今年の手残りがマイナス（${fmt(cur.netCash)}）です。資金繰りをご確認ください。`;
-        }
-      } else {
-        curWarnEl.classList.remove("show");
-      }
-      document.getElementById("curBdSales").textContent = fmt(cur.sales);
-      document.getElementById("curBdExpense").textContent = fmt(cur.expense);
-      const curRatioPill = document.getElementById("curExpRatioPill");
-      if (curRatioPill) {
-        curRatioPill.textContent = cur.sales > 0 ? `経費率：${((cur.expense / cur.sales) * 100).toFixed(1)}%` : "経費率：—";
-      }
-      document.getElementById("curBdTax").textContent = fmt(cur.incomeTax + cur.resident + cur.health + cur.pension);
       const curExpSim = cur.expense + curSimAddExpense;
       const curTaxableSim = Math.max(0, cur.sales - curExpSim - state.deductionTotal - (cur.health + cur.pension));
       const curIncomeTaxSim = calcIncomeTax(curTaxableSim);
-      const curNetCashSim = cur.sales - curExpSim - curIncomeTaxSim - cur.resident - cur.health - cur.pension;
-      const curTaxSaved = Math.max(0, cur.incomeTax - curIncomeTaxSim);
-      const curCashDiff = curNetCashSim - cur.netCash;
-      document.getElementById("curSimTaxSaved").textContent = curSimAddExpense === 0 ? "0 円" : `−${fmt(curTaxSaved)}`;
-      document.getElementById("curSimCashDiff").textContent = curCashDiff === 0 ? "0 円" : (curCashDiff > 0 ? `+${fmt(curCashDiff)}` : `−${fmt(Math.abs(curCashDiff))}`);
-      const curSimAfterEl = document.getElementById("curSimAfterCash");
-      curSimAfterEl.textContent = fmt(curNetCashSim);
-      curSimAfterEl.classList.toggle("is-negative", curNetCashSim < 0);
-      const curSimWarn = document.getElementById("curSimWarning");
-      if (curSimAddExpense > 0 && curNetCashSim < 0) {
-        curSimWarn.textContent = `⚠️ この追加経費を入れると、今年の手残りがマイナス（${fmt(curNetCashSim)}）になります。手元資金の不足にご注意ください。`;
-        curSimWarn.classList.add("show");
-      } else if (cur.netCash >= 0 && curNetCashSim < 0) {
-        curSimWarn.textContent = `⚠️ 追加経費により手残りがプラスからマイナスへ転じます（${fmt(curNetCashSim)}）。`;
-        curSimWarn.classList.add("show");
-      } else {
-        curSimWarn.textContent = "";
-        curSimWarn.classList.remove("show");
-      }
-      const curBarData = {
-        sales: cur.sales,
-        expense: curExpSim,
-        incomeTax: curIncomeTaxSim,
-        resident: cur.resident,
-        health: cur.health,
-        pension: cur.pension,
-        consumptionTax: cur.consumptionTax,
-        withholding: cur.withholding,
-        netCash: curNetCashSim
-      };
-      setBar("cur", curBarData);
-      document.getElementById("curBdTaxable").textContent = fmt(curTaxableSim);
+      const curNetCashSim = cur.sales - curExpSim - curIncomeTaxSim - cur.resident - cur.health - cur.pension - cur.consumptionTax;
+
+      document.getElementById("curHeroCash").textContent = fmt(curNetCashSim);
+      document.getElementById("curBdSales").textContent = fmt(cur.sales);
+      document.getElementById("curBdExpense").textContent = fmt(curExpSim);
+      document.getElementById("curExpRatioPill").textContent = cur.sales > 0 ? `経費率：${((curExpSim/cur.sales)*100).toFixed(1)}%` : "経費率：—";
+      document.getElementById("curBdTax").textContent = fmt(curIncomeTaxSim + cur.resident + cur.health + cur.pension);
       document.getElementById("curBdConsumptionTax").textContent = fmt(cur.consumptionTax);
-      document.getElementById("curBdWithholding").textContent = formatSettlement(curIncomeTaxSim, cur.withholding);
-      updateTaxBracketUI("cur", curTaxableSim);
+      document.getElementById("curBdWithholding").textContent = `${fmt(cur.withholding)} / ${fmt(Math.max(0, cur.withholding - curIncomeTaxSim))}`;
+      document.getElementById("curBdTaxable").textContent = fmt(curTaxableSim);
+      setBar("cur", { ...cur, expense: curExpSim, incomeTax: curIncomeTaxSim, netCash: curNetCashSim });
 
-      // 裏面：次年度
-      const nextBase = computeNext(0);
       const nextSim = computeNext(simAddExpense);
-      const nextSaved = Math.max(0, nextBase.taxTotal - nextSim.taxTotal);
-      const nextDiff = nextSim.netCash - nextBase.netCash;
-
-      const nextHeroEl = document.getElementById("nextHeroCash");
-      nextHeroEl.textContent = fmt(nextSim.netCash);
-      nextHeroEl.classList.toggle("is-negative", nextSim.netCash < 0);
-      const nextWarnEl = document.getElementById("nextCashWarning");
-      const nextWarnText = document.getElementById("nextCashWarningText");
-      const nextOperatingDeficit = nextSim.sales > 0 && (nextSim.sales - nextSim.expense) < 0;
-      if (nextSim.netCash < 0 || nextOperatingDeficit) {
-        nextWarnEl.classList.add("show");
-        if (nextOperatingDeficit && nextSim.netCash < 0) {
-          nextWarnText.textContent = `想定経費が売上を上回り（赤字 ${fmt(nextSim.sales - nextSim.expense)}）、来年手残りもマイナス（${fmt(nextSim.netCash)}）です。`;
-        } else if (nextOperatingDeficit) {
-          nextWarnText.textContent = `想定経費が売上を上回っています（赤字 ${fmt(nextSim.sales - nextSim.expense)}）。`;
-        } else {
-          nextWarnText.textContent = `翌年反映の税・国保を含めると来年の手残りがマイナス（${fmt(nextSim.netCash)}）になります。`;
-        }
-      } else {
-        nextWarnEl.classList.remove("show");
-      }
+      document.getElementById("nextHeroCash").textContent = fmt(nextSim.netCash);
       document.getElementById("nextBdSales").textContent = fmt(nextSim.sales);
       document.getElementById("nextBdExpense").textContent = fmt(nextSim.expense);
-      const nextRatioPill = document.getElementById("nextExpRatioPill");
-      if (nextRatioPill) {
-        nextRatioPill.textContent = nextSim.sales > 0 ? `経費率：${((nextSim.expense / nextSim.sales) * 100).toFixed(1)}%` : "経費率：—";
-      }
+      document.getElementById("nextExpRatioPill").textContent = nextSim.sales > 0 ? `経費率：${((nextSim.expense/nextSim.sales)*100).toFixed(1)}%` : "経費率：—";
       document.getElementById("nextBdTax").textContent = fmt(nextSim.incomeTax + nextSim.resident + nextSim.health + nextSim.pension);
-      setBar("next", nextSim);
-      const nextTaxableSim = Math.max(0, nextSim.sales - nextSim.expense - state.deductionTotal - (nextSim.health + nextSim.pension));
-      document.getElementById("nextBdTaxable").textContent = fmt(nextTaxableSim);
       document.getElementById("nextBdConsumptionTax").textContent = fmt(nextSim.consumptionTax);
-      document.getElementById("nextBdWithholding").textContent = formatSettlement(nextSim.incomeTax, nextSim.withholding);
-      updateTaxBracketUI("next", nextTaxableSim);
-
-      // 実質割引率
-      const probe = computeNext(100000);
-      const probeSaved = cur.taxable > 0 ? Math.max(0, nextBase.taxTotal - probe.taxTotal) : 0;
-      const discountPct = cur.taxable > 0 ? Math.min(60, Math.round((probeSaved / 100000) * 100)) : 0;
-      const probeNetCost = Math.max(0, 100000 - probeSaved);
-
-      document.getElementById("simTaxSaved").textContent = simAddExpense === 0 ? "0 円" : `−${fmt(nextSaved)}`;
-      document.getElementById("simCashDiff").textContent = nextDiff === 0 ? "0 円" : (nextDiff > 0 ? `+${fmt(nextDiff)}` : `−${fmt(Math.abs(nextDiff))}`);
-      const nextSimAfterEl = document.getElementById("simAfterCash");
-      nextSimAfterEl.textContent = fmt(nextSim.netCash);
-      nextSimAfterEl.classList.toggle("is-negative", nextSim.netCash < 0);
-      const nextSimWarn = document.getElementById("nextSimWarning");
-      if (simAddExpense > 0 && nextSim.netCash < 0) {
-        nextSimWarn.textContent = `⚠️ この追加経費を入れると、来年の手残りがマイナス（${fmt(nextSim.netCash)}）になります。無理な支出は控えめが安心です。`;
-        nextSimWarn.classList.add("show");
-      } else if (nextBase.netCash >= 0 && nextSim.netCash < 0) {
-        nextSimWarn.textContent = `⚠️ 追加経費により来年の手残りがプラスからマイナスへ転じます（${fmt(nextSim.netCash)}）。`;
-        nextSimWarn.classList.add("show");
-      } else {
-        nextSimWarn.textContent = "";
-        nextSimWarn.classList.remove("show");
-      }
-
-      const monthsSummaryEl = document.getElementById("monthsSummaryText");
-      if (monthsSummaryEl) {
-        monthsSummaryEl.textContent =
-          `売上 ${cur.totalSalesActual.toLocaleString("ja-JP")}円 / 経費 ${cur.expense.toLocaleString("ja-JP")}円`;
-      }
-
-      // アドバイス（表・裏ともに同じ内容を表示・未入力や一部入力だけでも即アドバイス）
-      const filledMonthsCount = state.months.filter(m => m.sales > 0).length;
-      const partialNote = (filledMonthsCount > 0 && filledMonthsCount < 12)
-        ? `（現在${filledMonthsCount}ヶ月分の入力から年間見込みを自動試算中）`
-        : "";
-      let advTitle = "🧭 今のあなたへのアドバイス";
-      let advText = "";
-      if (cur.sales === 0) {
-        advTitle = "🧭 アドバイス：まずは1ヶ月分だけでOK！";
-        advText = "右上の🗓️から1ヶ月分だけでも売上・経費を入れるか、⚙️の「未入力月の売上見込み」を入れると、残りの月を自動で埋めて今年・来年の手残りと節税の目安を出します。";
-      } else if (cur.taxable === 0) {
-        advTitle = "🧭 アドバイス：いまは経費を足しても節税効果は小さめ";
-        advText = `${partialNote} 課税所得が0円付近のため、経費を増やしても税金・国保はほとんど減りません。無理に経費を使わず、現金温存を優先しましょう。`.trim();
-      } else {
-        advTitle = `🧭 アドバイス：いま経費を使うと翌年反映で「実質 ${discountPct}% OFF」感覚`;
-        advText = `${partialNote} 今年中に10万円の経費を使うと、翌年分を含めて税金・国保が約${fmt(probeSaved)}減りますが、手元現金は差し引き約${fmt(probeNetCost)}減ります。PC・機材・小規模企業共済など「どうせ必要なもの」だけ使うのが最も得です。`.trim();
-      }
-      document.getElementById("modalAdviceTitle").textContent = advTitle;
-      document.getElementById("modalAdviceText").textContent = advText;
-
-      // 経費率の目安チェック（世の平均比較）
-      const activeSales = state.isFlipped ? nextSim.sales : cur.sales;
-      const activeExpense = state.isFlipped ? nextSim.expense : curExpSim;
-      const INDUSTRY_PRESETS = {
-        general: { label: "標準", low: 20, good: 40, mid: 60 },
-        it:      { label: "IT・制作・コンサル", low: 15, good: 35, mid: 55 },
-        retail:  { label: "物販・店舗・仕入あり", low: 40, good: 70, mid: 85 }
-      };
-      const presetKey = INDUSTRY_PRESETS[state.industryPreset] ? state.industryPreset : "general";
-      const preset = INDUSTRY_PRESETS[presetKey];
-      const presetSelect = document.getElementById("industryPresetSelect");
-      if (presetSelect) presetSelect.value = presetKey;
-      const tl = document.getElementById("tierLowLabel");
-      const tg = document.getElementById("tierGoodLabel");
-      const tm = document.getElementById("tierMidLabel");
-      const th = document.getElementById("tierHighLabel");
-      if (tl && tg && tm && th) {
-        tl.innerHTML = `<strong>${preset.low}%未満</strong>：まだ余裕あり`;
-        tg.innerHTML = `<strong>${preset.low}〜${preset.good}%</strong>：ちょうどいい水準`;
-        tm.innerHTML = `<strong>${preset.good}%超〜${preset.mid}%</strong>：やや使い過ぎ注意`;
-        th.innerHTML = `<strong>${preset.mid}%超</strong>：使い過ぎ注意`;
-      }
-
-      const ratioBadge = document.getElementById("expenseRatioBadge");
-      const ratioSummary = document.getElementById("expenseRatioSummary");
-      const ratioText = document.getElementById("expenseRatioText");
-      if (ratioBadge && ratioSummary && ratioText) {
-        let activeTier = "";
-        if (activeSales <= 0) {
-          ratioBadge.textContent = "未入力";
-          ratioBadge.style.background = "#e2e8f0";
-          ratioBadge.style.color = "#334155";
-          ratioSummary.textContent = "現在の経費率：—";
-          ratioText.textContent = `売上と経費を入力すると、${preset.label}の目安（${preset.low}〜${preset.good}%前後）と比べた判定を表示します。`;
-        } else {
-          const ratio = (activeExpense / activeSales) * 100;
-          const ratioStr = ratio.toFixed(1) + "%";
-          ratioSummary.textContent = `現在の経費率：${ratioStr}（売上 ${fmt(activeSales)} に対して 経費 ${fmt(activeExpense)}）`;
-          if (ratio < preset.low) {
-            activeTier = "low";
-            ratioBadge.textContent = "まだ余裕あり（必要なら使える）";
-            ratioBadge.style.background = "#dbeafe";
-            ratioBadge.style.color = "#1e40af";
-            ratioText.textContent = `${preset.label}の目安（${preset.low}〜${preset.good}%前後）より低めです。仕事に必要なPC・機材・ソフト・学びへの投資があるなら、節税も兼ねて検討しやすい水準です。もちろん無理に使う必要はなく、手元現金を残す選択も正解です。`;
-          } else if (ratio <= preset.good) {
-            activeTier = "good";
-            ratioBadge.textContent = "ちょうどいい水準";
-            ratioBadge.style.background = "#d1fae5";
-            ratioBadge.style.color = "#065f46";
-            ratioText.textContent = `${preset.label}の目安（${preset.low}〜${preset.good}%前後）のど真ん中です。節税と手残り現金のバランスが取りやすい状態なので、あとは「本当に仕事に必要か」で判断すればOKです。`;
-          } else if (ratio <= preset.mid) {
-            activeTier = "mid";
-            ratioBadge.textContent = "やや使い過ぎ注意";
-            ratioBadge.style.background = "#fef3c7";
-            ratioBadge.style.color = "#92400e";
-            ratioText.textContent = `${preset.label}の目安よりやや高めです。節税目的の追加出費はいったん控えて、効果の薄い固定費がないか見直してみるのがおすすめです。`;
-          } else {
-            activeTier = "high";
-            ratioBadge.textContent = "使い過ぎ注意";
-            ratioBadge.style.background = "#fee2e2";
-            ratioBadge.style.color = "#991b1b";
-            ratioText.textContent = `${preset.label}の目安を大きく上回っています。開業直後や大型設備の購入などでなければ、手元の現金が残りにくい状態です。節税のための支出は避け、現金温存を最優先にしましょう。`;
-          }
-        }
-        document.querySelectorAll("[data-ratio-tier]").forEach(row => {
-          const hit = row.dataset.ratioTier === activeTier;
-          row.style.background = hit ? "#fef9c3" : "#fff";
-          row.style.borderColor = hit ? "#eab308" : "var(--border)";
-          row.style.fontWeight = hit ? "700" : "400";
-        });
-      }
-      const activeTaxable = state.isFlipped ? nextTaxableSim : cur.taxable;
-      const flooredActive = Math.floor(Math.max(0, activeTaxable) / 1000) * 1000;
-      let matched = false;
-      document.querySelectorAll("#taxBracketTable tbody tr").forEach(tr => {
-        const maxVal = Number(tr.dataset.max);
-        const isCurrent = !matched && activeTaxable > 0 && flooredActive <= maxVal;
-        tr.classList.toggle("is-current", isCurrent);
-        if (isCurrent) matched = true;
-      });
+      document.getElementById("nextBdWithholding").textContent = `${fmt(nextSim.withholding)} / ${fmt(Math.max(0, nextSim.withholding - nextSim.incomeTax))}`;
+      document.getElementById("nextBdTaxable").textContent = fmt(nextSim.taxable);
+      setBar("next", nextSim);
     }
 
-    // 切替ボタン・ドット
-    document.getElementById("flipBtn").addEventListener("click", () => {
-      state.isFlipped = !state.isFlipped;
-      saveState();
-      updateAll();
+    document.getElementById("flipBtn").addEventListener("click", () => { state.isFlipped = !state.isFlipped; localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); updateAll(); });
+    document.getElementById("openSettingsBtn").addEventListener("click", () => document.getElementById("settingsModal").classList.add("open"));
+    document.getElementById("closeSettingsBtn").addEventListener("click", () => document.getElementById("settingsModal").classList.remove("open"));
+    document.getElementById("doneSettingsBtn").addEventListener("click", () => document.getElementById("settingsModal").classList.remove("open"));
+    document.getElementById("openMonthsBtn").addEventListener("click", () => document.getElementById("monthsModal").classList.add("open"));
+    document.getElementById("closeMonthsBtn").addEventListener("click", () => document.getElementById("monthsModal").classList.remove("open"));
+    document.getElementById("doneMonthsBtn").addEventListener("click", () => document.getElementById("monthsModal").classList.remove("open"));
+    document.querySelectorAll(".modal-tab").forEach(t => t.addEventListener("click", () => {
+      document.querySelectorAll(".modal-tab").forEach(x => x.classList.toggle("active", x === t));
+      document.querySelectorAll(".tab-pane").forEach(p => p.classList.toggle("active", p.id === t.dataset.tab));
+    }));
+    ["fixedResidentTaxYear","fixedHealthInsYear","nationalPensionMonthly","basicDeduction","idecoDeduction","dependentDeduction","otherDeduction","expectedMonthlySales","nextSalesGrowth","nextExpenseRatio","nextHealthRate"].forEach(id => {
+      const el = document.getElementById(id); el.value = state[id];
+      el.addEventListener("input", () => { state[id] = Number(el.value) || 0; localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); updateAll(); });
     });
-    document.getElementById("dotCur").addEventListener("click", () => {
-      state.isFlipped = false;
-      saveState();
-      updateAll();
+    document.getElementById("filingType").value = state.filingType;
+    document.getElementById("filingType").addEventListener("change", e => { state.filingType = e.target.value; updateAll(); });
+    document.getElementById("withholdingEnabled").checked = state.withholdingEnabled;
+    document.getElementById("withholdingEnabled").addEventListener("change", e => { state.withholdingEnabled = e.target.checked; updateAll(); });
+    document.getElementById("withholdingRatio").value = String(state.withholdingRatio);
+    document.getElementById("withholdingRatio").addEventListener("change", e => { state.withholdingRatio = Number(e.target.value); updateAll(); });
+    document.getElementById("consumptionTaxMode").value = state.consumptionTaxMode;
+    document.getElementById("consumptionTaxMode").addEventListener("change", e => { state.consumptionTaxMode = e.target.value; updateAll(); });
+    document.getElementById("consumptionTaxInclusiveExpense").checked = state.consumptionTaxInclusiveExpense;
+    document.getElementById("consumptionTaxInclusiveExpense").addEventListener("change", e => { state.consumptionTaxInclusiveExpense = e.target.checked; updateAll(); });
+
+    const tbody = document.getElementById("monthTableBody");
+    state.months.forEach((m, i) => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td>${m.month}月</td><td class="num"><input type="number" value="${m.sales}" data-i="${i}" data-f="sales"></td><td class="num"><input type="number" value="${m.expense}" data-i="${i}" data-f="expense"></td><td class="num" id="p-${i}">${fmt(m.sales-m.expense)}</td>`;
+      tbody.appendChild(tr);
     });
-    document.getElementById("dotNext").addEventListener("click", () => {
-      state.isFlipped = true;
-      saveState();
+    tbody.addEventListener("input", e => {
+      if (e.target.tagName !== "INPUT") return;
+      const i = Number(e.target.dataset.i), f = e.target.dataset.f;
+      state.months[i][f] = Math.max(0, Number(e.target.value) || 0);
+      document.getElementById(`p-${i}`).textContent = fmt(state.months[i].sales - state.months[i].expense);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       updateAll();
     });
 
-    // 左右スワイプ操作（Pointer Events対応・縦スクロールと両立）
-    const swipeViewport = document.getElementById("swipeViewport");
-    const swipeTrack = document.getElementById("swipeTrack");
-    let dragStartY = 0;
-    let swipeAxis = null; // 'x' | 'y' | null
-    let activePointerId = null;
-
-    swipeViewport.addEventListener("pointerdown", e => {
-      if (e.pointerType === "mouse" && e.button !== 0) return;
-      if (e.target.closest("button, input, .sim-buttons")) return;
-      dragStartX = e.clientX;
-      dragStartY = e.clientY;
-      dragDeltaX = 0;
-      swipeAxis = null;
-      isDragging = true;
-      activePointerId = e.pointerId;
-    });
-
-    swipeViewport.addEventListener("pointermove", e => {
-      if (!isDragging || e.pointerId !== activePointerId) return;
-      const dx = e.clientX - dragStartX;
-      const dy = e.clientY - dragStartY;
-
-      if (swipeAxis === null) {
-        if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
-        swipeAxis = Math.abs(dx) > Math.abs(dy) * 1.2 ? "x" : "y";
-        if (swipeAxis === "x") {
-          swipeTrack.classList.add("dragging");
-          try { swipeViewport.setPointerCapture(e.pointerId); } catch {}
-        }
-      }
-
-      if (swipeAxis !== "x") return;
-      dragDeltaX = dx;
-      if ((!state.isFlipped && dragDeltaX > 0) || (state.isFlipped && dragDeltaX < 0)) {
-        dragDeltaX *= 0.3;
-      }
-      applyTrackOffset(dragDeltaX);
-    });
-
-    function finishSwipe(e) {
-      if (!isDragging) return;
-      if (e && e.pointerId !== undefined && e.pointerId !== activePointerId) return;
-      const wasX = swipeAxis === "x";
-      isDragging = false;
-      activePointerId = null;
-      swipeTrack.classList.remove("dragging");
-      if (wasX) {
-        const threshold = 55;
-        if (dragDeltaX < -threshold && !state.isFlipped) {
-          state.isFlipped = true;
-          saveState();
-        } else if (dragDeltaX > threshold && state.isFlipped) {
-          state.isFlipped = false;
-          saveState();
-        }
-      }
-      swipeAxis = null;
-      dragDeltaX = 0;
-      updateAll();
-    }
-
-    swipeViewport.addEventListener("pointerup", finishSwipe);
-    swipeViewport.addEventListener("pointercancel", finishSwipe);
-
-    // モーダル制御
-    const settingsModal = document.getElementById("settingsModal");
-    const monthsModal = document.getElementById("monthsModal");
-    const superNoteModal = document.getElementById("superNoteModal");
-    const adviceModal = document.getElementById("adviceModal");
-    const expenseRatioModal = document.getElementById("expenseRatioModal");
-
-    document.querySelectorAll("[data-open-advice]").forEach(btn => {
-      btn.addEventListener("click", () => adviceModal.classList.add("open"));
-    });
-    document.getElementById("closeAdviceBtn").addEventListener("click", () => adviceModal.classList.remove("open"));
-    document.getElementById("doneAdviceBtn").addEventListener("click", () => adviceModal.classList.remove("open"));
-
-    document.querySelectorAll("[data-open-expense-ratio]").forEach(btn => {
-      btn.addEventListener("click", () => expenseRatioModal.classList.add("open"));
-    });
-    document.getElementById("closeExpenseRatioBtn").addEventListener("click", () => expenseRatioModal.classList.remove("open"));
-    document.getElementById("doneExpenseRatioBtn").addEventListener("click", () => expenseRatioModal.classList.remove("open"));
-
-    const consumptionNoteModal = document.getElementById("consumptionNoteModal");
-    document.querySelectorAll("[data-open-consumption-note]").forEach(btn => {
-      btn.addEventListener("click", () => consumptionNoteModal.classList.add("open"));
-    });
-    document.getElementById("closeConsumptionNoteBtn").addEventListener("click", () => consumptionNoteModal.classList.remove("open"));
-    document.getElementById("doneConsumptionNoteBtn").addEventListener("click", () => consumptionNoteModal.classList.remove("open"));
-    consumptionNoteModal.addEventListener("click", e => {
-      if (e.target === consumptionNoteModal) consumptionNoteModal.classList.remove("open");
-    });
-
-    document.querySelectorAll("[data-open-super-note]").forEach(btn => {
-      btn.addEventListener("click", () => superNoteModal.classList.add("open"));
-    });
-    document.getElementById("closeSuperNoteBtn").addEventListener("click", () => superNoteModal.classList.remove("open"));
-    document.getElementById("doneSuperNoteBtn").addEventListener("click", () => superNoteModal.classList.remove("open"));
-
-    document.getElementById("openSettingsBtn").addEventListener("click", () => settingsModal.classList.add("open"));
-    document.getElementById("closeSettingsBtn").addEventListener("click", () => settingsModal.classList.remove("open"));
-    document.getElementById("doneSettingsBtn").addEventListener("click", () => settingsModal.classList.remove("open"));
-
-    document.getElementById("openMonthsBtn").addEventListener("click", () => monthsModal.classList.add("open"));
-    document.getElementById("closeMonthsBtn").addEventListener("click", () => monthsModal.classList.remove("open"));
-    document.getElementById("doneMonthsBtn").addEventListener("click", () => monthsModal.classList.remove("open"));
-
-        const manualModal = document.getElementById("manualModal");
-    document.getElementById("openManualBtn").addEventListener("click", () => manualModal.classList.add("open"));
-    document.getElementById("closeManualBtn").addEventListener("click", () => manualModal.classList.remove("open"));
-    document.getElementById("doneManualBtn").addEventListener("click", () => manualModal.classList.remove("open"));
-
-    [settingsModal, monthsModal, superNoteModal, adviceModal, expenseRatioModal, manualModal].forEach(backdrop => {
-      backdrop.addEventListener("click", e => {
-        if (e.target === backdrop) backdrop.classList.remove("open");
-      });
-    });
-
-    // 設定モーダル内タブ切替
-    document.querySelectorAll(".modal-tab").forEach(tab => {
-      tab.addEventListener("click", () => {
-        document.querySelectorAll(".modal-tab").forEach(t => t.classList.toggle("active", t === tab));
-        document.querySelectorAll(".tab-pane").forEach(p => p.classList.toggle("active", p.id === tab.dataset.tab));
-      });
-    });
-
-    // 入力イベント＆0自動クリア
-    ["fixedResidentTaxYear", "fixedHealthInsYear", "nationalPensionMonthly", "basicDeduction", "idecoDeduction", "dependentDeduction", "otherDeduction", "expectedMonthlySales", "nextSalesGrowth", "nextExpenseRatio", "nextHealthRate"].forEach(id => {
-      const el = document.getElementById(id);
-      bindZeroClear(el);
-      el.addEventListener("input", e => {
-        const raw = e.target.value;
-        const val = raw === "" ? 0 : (Number(raw) || 0);
-        state[id] = id === "nextSalesGrowth" ? Math.max(-90, Math.min(300, val)) : Math.max(0, val);
-        saveState();
-        updateAll();
-      });
-    });
-
-    document.getElementById("withholdingEnabled").addEventListener("change", e => {
-      state.withholdingEnabled = Boolean(e.target.checked);
-      saveState();
-      updateAll();
-    });
-    document.getElementById("withholdingRatio").addEventListener("change", e => {
-      state.withholdingRatio = Number(e.target.value) || 100;
-      saveState();
-      updateAll();
-    });
-    document.getElementById("consumptionTaxMode").addEventListener("change", e => {
-      state.consumptionTaxMode = e.target.value || "exempt";
-      saveState();
-      updateAll();
-    });
-    document.getElementById("consumptionTaxInclusiveExpense").addEventListener("change", e => {
-      state.consumptionTaxInclusiveExpense = Boolean(e.target.checked);
-      saveState();
-      updateAll();
-    });
-
-    document.getElementById("filingType").addEventListener("change", e => {
-      state.filingType = e.target.value;
-      recalcDeductionTotal();
-      saveState();
-      updateAll();
-    });
-
-    const curSimCustomInput = document.getElementById("curSimCustomInput");
-    bindZeroClear(curSimCustomInput);
-    curSimCustomInput.addEventListener("input", e => {
-      const val = e.target.value === "" ? 0 : Math.max(0, Number(e.target.value) || 0);
-      curSimAddExpense = val;
-      document.querySelectorAll("#curSimButtons .sim-btn").forEach(b => {
-        b.classList.toggle("active", Number(b.dataset.add) === val);
-      });
-      updateAll();
-    });
-
-    document.querySelectorAll("#curSimButtons .sim-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        curSimAddExpense = Number(btn.dataset.add) || 0;
-        curSimCustomInput.value = curSimAddExpense;
-        document.querySelectorAll("#curSimButtons .sim-btn").forEach(b => b.classList.toggle("active", b === btn));
-        updateAll();
-      });
-    });
-
-    document.getElementById("industryPresetSelect").addEventListener("change", e => {
-      state.industryPreset = e.target.value || "general";
-      saveState();
-      updateAll();
-    });
-
-    const simCustomInput = document.getElementById("simCustomInput");
-    bindZeroClear(simCustomInput);
-    simCustomInput.addEventListener("input", e => {
-      const val = e.target.value === "" ? 0 : Math.max(0, Number(e.target.value) || 0);
-      simAddExpense = val;
-      document.querySelectorAll("#simButtons .sim-btn").forEach(b => {
-        b.classList.toggle("active", Number(b.dataset.add) === val);
-      });
-      updateAll();
-    });
-
-    document.querySelectorAll("#simButtons .sim-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        simAddExpense = Number(btn.dataset.add) || 0;
-        simCustomInput.value = simAddExpense;
-        document.querySelectorAll("#simButtons .sim-btn").forEach(b => b.classList.toggle("active", b === btn));
-        updateAll();
-      });
-    });
-
-    document.getElementById("sampleBtn").addEventListener("click", () => {
-      state.fixedResidentTaxYear = 220000;
-      state.fixedHealthInsYear = 280000;
-      state.nationalPensionMonthly = 17500;
-      state.deductionTotal = 1130000;
-      state.expectedMonthlySales = 500000;
-      state.nextSalesGrowth = 0;
-      state.nextExpenseRatio = 100;
-      state.nextHealthRate = 10;
-      const sample = [
-        [450000, 90000], [480000, 110000], [520000, 120000],
-        [500000, 85000], [550000, 140000], [510000, 95000],
-        [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0]
-      ];
-      state.months.forEach((m, i) => { m.sales = sample[i][0]; m.expense = sample[i][1]; });
-    syncInputs();
-      buildTable();
-      saveState();
-      updateAll();
-    });
-
-    document.getElementById("resetBtn").addEventListener("click", () => {
-      if (!confirm("入力データをすべてリセットしますか？")) return;
-      const f = state.isFlipped;
-      state = defaultState();
-      state.isFlipped = f;
-      syncInputs();
-      buildTable();
-      saveState();
-      updateAll();
-    });
-
-    // CSV書き出し
-    document.getElementById("exportCsvBtn").addEventListener("click", () => {
-      const cur = computeCurrent();
-      const now = new Date();
-      const y = now.getFullYear();
-      const m = String(now.getMonth() + 1).padStart(2, "0");
-      const d = String(now.getDate()).padStart(2, "0");
-      const filename = `cashflow-${y}${m}${d}.csv`;
-      const lines = [
-        ["年", "月", "売上（円）", "経費（円）", "単月利益（円）"].join(",")
-      ];
-      state.months.forEach(item => {
-        const profit = (Number(item.sales) || 0) - (Number(item.expense) || 0);
-        lines.push([`${y}年`, `${item.month}月`, item.sales || 0, item.expense || 0, profit].join(","));
-      });
-      lines.push([`${y}年`, "年間見込み売上", Math.round(cur.sales), "", ""].join(","));
-      lines.push([`${y}年`, "年間見込み経費", Math.round(cur.expense), "", ""].join(","));
-      lines.push([`${y}年`, "今年の手残り見込み", Math.round(cur.netCash), "", ""].join(","));
-      const bom = "﻿";
-      const blob = new Blob([bom + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      setBackupStatus(`CSVを書き出しました（${filename}）`);
-    });
-
-    // バックアップ保存（JSON）
-    document.getElementById("exportJsonBtn").addEventListener("click", () => {
-      downloadJsonBackup();
-    });
-
-    // バックアップ復元（JSON）
-    const importJsonFile = document.getElementById("importJsonFile");
-    document.getElementById("importJsonBtn").addEventListener("click", () => {
-      importJsonFile.value = "";
-      importJsonFile.click();
-    });
-    importJsonFile.addEventListener("change", e => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = ev => {
-        try {
-          const parsed = JSON.parse(String(ev.target.result || ""));
-          if (!parsed || !Array.isArray(parsed.months) || parsed.months.length !== 12) {
-            alert("有効なバックアップファイルではありません。");
-            return;
-          }
-          state = Object.assign(defaultState(), parsed);
-          saveState();
-          syncInputs();
-          buildTable();
-          updateAll();
-          const st = document.getElementById("backupStatus");
-          if (st) st.textContent = `復元しました（${file.name}）`;
-        } catch {
-          alert("ファイルの読み込みに失敗しました。JSON形式か確認してください。");
-        }
-      };
-      reader.readAsText(file, "utf-8");
-    });
-
-    // 税金・国保 Q&A ロジック（入力値連動＋外部AI用コピー）
-    const qaModal = document.getElementById("qaModal");
-    const qaInput = document.getElementById("qaInput");
-    const qaAnswerBox = document.getElementById("qaAnswerBox");
-    const qaCopyStatus = document.getElementById("qaCopyStatus");
-    let lastQaQuestion = "";
-
-    function generateQaAnswer(rawQ) {
-    const q = (rawQ || "").trim();
-    const cur = computeCurrent();
-    const next = computeNext(0);
-    const filledMonths = state.months.filter(m => m.sales > 0).length;
-    const resDiff = next.resident - cur.resident;
-    const healthDiff = next.health - cur.health;
-    const pensionYear = Math.max(0, Number(state.nationalPensionMonthly) || 0) * 12;
-
-    const missingDeductions = [];
-    if (state.filingType !== "blue65") missingDeductions.push("青色申告（65万円控除）");
-    if ((Number(state.idecoDeduction) || 0) === 0) missingDeductions.push("iDeCo・小規模企業共済");
-    if ((Number(state.otherDeduction) || 0) === 0) missingDeductions.push("生命保険料・医療費などの控除");
-
-    const partialWarn = (filledMonths > 0 && filledMonths < 12)
-      ? `\n・現在 ${filledMonths}ヶ月分 の入力から12ヶ月分に自動引き伸ばし計算しています。売上が高い月だけ入っていると税金が高めに出ます。`
-      : "";
-
-    if (cur.sales === 0) {
-      return "まだ売上が入力されていないため、一般的な目安をお答えします。\n\n" +
-        "まず「売上・経費の入力」で1ヶ月分だけでも入力するか、「設定」で今年の住民税・国保・国民年金を入れると、あなたの数値に合わせた詳しい理由を表示できます。";
-    }
-
-    if (/住民税.*(上|高|増)|なぜ.*住民税|どうして.*住民税/.test(q)) {
-      const diffText = resDiff > 0
-        ? `今年（${fmt(cur.resident)}）→ 来年見込み（${fmt(next.resident)}）で、約 ${fmt(resDiff)} 上がる見込みです。`
-        : `今年（${fmt(cur.resident)}）→ 来年見込み（${fmt(next.resident)}）で、大きく上がる見込みではありません（差 ${fmt(resDiff)}）。`;
-      return `【来年の住民税の動き】\n${diffText}\n\n` +
-        `■ 主な理由（あなたの数値）\n` +
-        `・今年の年間見込み所得：約 ${fmt(Math.max(0, cur.sales - cur.expense))}\n` +
-        `・控除合計（青色・基礎・iDeCo等＋国保・年金）：約 ${fmt(state.deductionTotal + cur.health + pensionYear)}\n` +
-        `・課税所得見込み：約 ${fmt(cur.taxable)}（住民税は約10%＋均等割5,000円）` +
-        partialWarn +
-        `\n\n※今年の住民税は「前年の所得」基準なので、今年の方が利益が大きい・前年より控除が減った場合に上がります。`;
-    }
-
-    if (/国保.*(下|安|減)|国保.*条件/.test(q)) {
-      const diffText = healthDiff < 0
-        ? `今の入力では、今年（${fmt(cur.health)}）→ 来年見込み（${fmt(next.health)}）で、約 ${fmt(Math.abs(healthDiff))} 下がる見込みです。`
-        : `今の入力では、今年（${fmt(cur.health)}）→ 来年見込み（${fmt(next.health)}）です（差 ${fmt(healthDiff)}）。`;
-      return `【国保が下がる条件】\n${diffText}\n\n` +
-        `■ 下がる主なパターン\n` +
-        `1. 前年より所得（売上−経費−青色申告控除）が下がる\n` +
-        `2. 自治体の軽減制度に該当する（所得が一定以下の場合）\n` +
-        `3. 上限額に近い・または年齢区分が変わる（介護分など）\n\n` +
-        `※重要：iDeCo・小規模企業共済・医療費控除などの「所得控除」は住民税・所得税は下げますが、原則として国保の計算には効きません（経費と青色申告特別控除は効きます）。`;
-    }
-
-    if (/住民税.*(下|安|減|節税)|どうしたらいい|対策/.test(q)) {
-      const missingText = missingDeductions.length > 0
-        ? `・${missingDeductions.join("\n・")}`
-        : "・主な控除はすでに入力されています。";
-      return `【住民税を下げるためのチェック】\n今の課税所得見込みは約 ${fmt(cur.taxable)}、来年の住民税見込みは約 ${fmt(next.resident)} です。\n\n` +
-        `■ まだ設定が0円／見直し余地のある項目\n${missingText}\n\n` +
-        `■ 現実的に効く対策\n` +
-        `1. 小規模企業共済・iDeCo（掛金の全額が所得控除）\n` +
-        `2. 仕事に必要な経費を漏れなく計上する\n` +
-        `3. 青色申告（65万円控除）の要件を満たす\n` +
-        `4. 国民年金・国保・生命保険・医療費控除を確定申告で忘れず入れる`;
-    }
-
-    if (/経費.*(得|損|増)|使うべき/.test(q)) {
-      const base = computeNext(0);
-      const probe = computeNext(100000);
-      const saved = cur.taxable > 0 ? Math.max(0, base.taxTotal - probe.taxTotal) : 0;
-      const netOut = Math.max(0, 100000 - saved);
-      return `【経費を増やすと得？損？】\n` +
-        `今の見込みで「10万円」の経費を追加すると…\n` +
-        `・減る税金・国保（翌年反映含む）：約 ${fmt(saved)}\n` +
-        `・実際に減る手元現金：約 ${fmt(netOut)}\n\n` +
-        `→ 節税だけを目的に不要なものを買うと現金が減って損です。PC・機材・ソフト・共済など「どうせ仕事に必要なもの」に使うのが正解です。`;
-    }
-
-    if (/控除|足りて/.test(q)) {
-      const missingText = missingDeductions.length > 0
-        ? missingDeductions.map(x => `・${x}`).join("\n")
-        : "・主要な控除はひと通り入力済みです。";
-      return `【現在の控除チェック】\n` +
-        `・設定の控除合計：${fmt(state.deductionTotal)}\n` +
-        `・国保＋国民年金（社会保険料控除・自動反映）：${fmt(cur.health + pensionYear)}\n\n` +
-        `■ まだ未入力／確認おすすめの項目\n${missingText}`;
-    }
-
-    if (/源泉|還付|前払/.test(q)) {
-      const diff = cur.incomeTax - cur.withholding;
-      const settleLine = cur.withholding <= 0
-        ? "・現在は「設定」で源泉徴収の自動予測がOFFのため 0 円になっています。"
-        : (diff < 0
-          ? `・前払い分の方が多いため、確定申告で **約 ${fmt(Math.abs(diff))} が戻る（過払い分の返金）** 見込みです。`
-          : `・確定申告時に、追加で **約 ${fmt(diff)} を支払う** 見込みです。`);
-      return `【源泉徴収と還付のしくみ】\n` +
-        `源泉徴収は「報酬をもらう時に先に天引きして前払いしている所得税」です。\n\n` +
-        `■ あなたの数値（売上からの予測）\n` +
-        `・本来の所得税見込み：${fmt(cur.incomeTax)}\n` +
-        `・源泉徴収（前払い）見込み：${fmt(cur.withholding)}\n` +
-        settleLine +
-        `\n\n例：50万円を先に源泉徴収されて、還付が30万円あった場合は「儲かった」のではなく、**実際の所得税負担は差し引き20万円**だったという意味になります。`;
-    }
-
-    if (/消費税|2割|簡易課税|免税|別枠/.test(q)) {
-      const modeLabel = state.consumptionTaxMode === "2wari"
-        ? "2割特例（税込売上の約1.8%）"
-        : (state.consumptionTaxMode === "simplified5" ? "簡易課税・第5種目安（約4.5%）" : "免税事業者（0円）");
-      return `【消費税の見込み額（売上からの予測）】\n` +
-        `・現在の設定：${modeLabel}\n` +
-        `・今年の消費税納税見込み（別枠）：${fmt(cur.consumptionTax)}\n` +
-        `・来年の消費税納税見込み（別枠）：${fmt(next.consumptionTax)}\n\n` +
-        `■ ポイント\n` +
-        `・「別枠」は、所得税・住民税・国保・国民年金の合計には混ぜずに分けて表示しているという意味です。\n` +
-        `・一番上の「年間見込みの手残り」からは、この消費税額も差し引かれています。`;
-    }
-
-    return `【あなたの数値サマリー】\n` +
-      `・年間見込み売上：${fmt(cur.sales)} / 経費：${fmt(cur.expense)}\n` +
-      `・今年の住民税：${fmt(cur.resident)} → 来年見込み：${fmt(next.resident)}\n` +
-      `・今年の国保：${fmt(cur.health)} → 来年見込み：${fmt(next.health)}\n` +
-      `・課税所得見込み：${fmt(cur.taxable)}\n\n` +
-      `「どうして住民税が上がる？」「国保が下がる条件は？」「住民税を下げるには？」のように聞くと、より詳しくお答えできます。さらに細かい質問は下の「AI用にコピー」を使うと便利です。`;
-    }
-
-    function runQa(qText) {
-    const q = (qText || "").trim();
-    if (!q) return;
-    lastQaQuestion = q;
-    qaInput.value = q;
-    qaAnswerBox.textContent = generateQaAnswer(q);
-    qaCopyStatus.textContent = "※細かい制度判定は外部AIでも確認できます";
-    }
-
-    document.getElementById("openQaBtn").addEventListener("click", () => qaModal.classList.add("open"));
-    document.getElementById("closeQaBtn").addEventListener("click", () => qaModal.classList.remove("open"));
-    document.getElementById("doneQaBtn").addEventListener("click", () => qaModal.classList.remove("open"));
-    qaModal.addEventListener("click", e => {
-    if (e.target === qaModal) qaModal.classList.remove("open");
-    });
-
-    document.querySelectorAll("#qaChips .qa-chip").forEach(btn => {
-    btn.addEventListener("click", () => runQa(btn.dataset.q || btn.textContent));
-    });
-    document.getElementById("qaAskBtn").addEventListener("click", () => runQa(qaInput.value));
-    qaInput.addEventListener("keydown", e => {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      runQa(qaInput.value);
-    }
-    });
-
-    document.getElementById("qaCopyBtn").addEventListener("click", async () => {
-    const cur = computeCurrent();
-    const next = computeNext(0);
-    const q = (qaInput.value || lastQaQuestion || "住民税・国保が高くなる理由と下げる方法を教えて").trim();
-    const prompt = [
-      "個人事業主の税金・国保について相談です。",
-      `・年間見込み売上：${Math.round(cur.sales).toLocaleString("ja-JP")}円`,
-      `・年間見込み経費：${Math.round(cur.expense).toLocaleString("ja-JP")}円`,
-      `・今年の住民税（前年所得分）：${Math.round(cur.resident).toLocaleString("ja-JP")}円 → 来年見込み：${Math.round(next.resident).toLocaleString("ja-JP")}円`,
-      `・今年の国保（前年所得分）：${Math.round(cur.health).toLocaleString("ja-JP")}円 → 来年見込み：${Math.round(next.health).toLocaleString("ja-JP")}円`,
-      `・国民年金（年額）：${Math.round(cur.pension).toLocaleString("ja-JP")}円`,
-      `・控除合計（青色・基礎・iDeCo等）：${Math.round(state.deductionTotal).toLocaleString("ja-JP")}円`,
-      `質問：${q}`
-    ].join("\n");
-    try {
-      await navigator.clipboard.writeText(prompt);
-      qaCopyStatus.textContent = "コピーしました！そのままGemini等に貼り付けできます。";
-    } catch {
-      qaCopyStatus.textContent = "コピーできませんでした。手動で選択してコピーしてください。";
-    }
-    });
-
-    syncInputs();
-    buildTable();
     updateAll();
   </script>
 </body>
