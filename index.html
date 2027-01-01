@@ -1036,12 +1036,18 @@
       </div>
 
       <div style="margin-top:14px;padding-top:12px;border-top:1px dashed var(--border);">
-        <div style="font-size:0.78rem;font-weight:700;color:var(--muted);margin-bottom:8px;">💾 バックアップ（JSON）</div>
+        <div style="font-size:0.78rem;font-weight:700;color:var(--muted);margin-bottom:8px;">💾 バックアップ・書き出し</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-          <button id="exportJsonBtn" type="button">バックアップ保存</button>
-          <button id="importJsonBtn" type="button">復元する</button>
+          <button id="selectAutoFileBtn" type="button">自動保存先を指定</button>
+          <button id="clearAutoFileBtn" type="button" style="display:none;">解除</button>
+          <button id="exportJsonBtn" type="button">JSON保存</button>
+          <button id="importJsonBtn" type="button">JSON復元</button>
+          <button id="exportCsvBtn" type="button">CSV書き出し</button>
           <input id="importJsonFile" type="file" accept=".json,application/json" style="display:none;" />
-          <span id="backupStatus" style="font-size:0.74rem;color:var(--muted);"></span>
+        </div>
+        <div id="backupStatus" style="font-size:0.74rem;color:var(--muted);margin-top:6px;"></div>
+        <div style="font-size:0.71rem;color:var(--muted);margin-top:2px;">
+          ※自動上書き保存は Chrome / Edge 等の File System Access API に対応（iPhone Safari 等は非対応のためJSON保存をご利用ください）。
         </div>
       </div>
 
@@ -1256,8 +1262,106 @@
       }
     }
 
+    const HANDLE_DB_NAME = "cashflow_fs_db";
+    const HANDLE_STORE = "handles";
+    const HANDLE_KEY = "auto_backup_file";
+    let autoFileHandle = null;
+    let autoSaveTimer = null;
+
+    function openHandleDb() {
+      return new Promise((resolve, reject) => {
+        if (!("indexedDB" in window)) return reject(new Error("no indexedDB"));
+        const req = indexedDB.open(HANDLE_DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          if (!req.result.objectStoreNames.contains(HANDLE_STORE)) {
+            req.result.createObjectStore(HANDLE_STORE);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function persistFileHandle(handle) {
+      try {
+        const db = await openHandleDb();
+        const tx = db.transaction(HANDLE_STORE, "readwrite");
+        tx.objectStore(HANDLE_STORE).put(handle, HANDLE_KEY);
+        await new Promise((res, rej) => { tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
+      } catch {}
+    }
+
+    async function clearPersistedFileHandle() {
+      try {
+        const db = await openHandleDb();
+        const tx = db.transaction(HANDLE_STORE, "readwrite");
+        tx.objectStore(HANDLE_STORE).delete(HANDLE_KEY);
+      } catch {}
+    }
+
+    async function loadPersistedFileHandle() {
+      try {
+        const db = await openHandleDb();
+        const tx = db.transaction(HANDLE_STORE, "readonly");
+        const req = tx.objectStore(HANDLE_STORE).get(HANDLE_KEY);
+        return await new Promise((res, rej) => { req.onsuccess = () => res(req.result || null); req.onerror = () => rej(req.error); });
+      } catch {
+        return null;
+      }
+    }
+
+    function setBackupStatus(msg) {
+      const st = document.getElementById("backupStatus");
+      if (st) st.textContent = msg;
+    }
+
+    function syncAutoFileButtons() {
+      const clearBtn = document.getElementById("clearAutoFileBtn");
+      const selBtn = document.getElementById("selectAutoFileBtn");
+      if (!clearBtn || !selBtn) return;
+      if (autoFileHandle) {
+        clearBtn.style.display = "inline-flex";
+        selBtn.textContent = `保存先：${autoFileHandle.name}`;
+      } else {
+        clearBtn.style.display = "none";
+        selBtn.textContent = "自動保存先を指定";
+      }
+    }
+
+    async function writeAutoBackupFile(requestPerm = false) {
+      if (!autoFileHandle || typeof autoFileHandle.createWritable !== "function") return false;
+      try {
+        if (autoFileHandle.queryPermission) {
+          let perm = await autoFileHandle.queryPermission({ mode: "readwrite" });
+          if (perm !== "granted" && requestPerm && autoFileHandle.requestPermission) {
+            perm = await autoFileHandle.requestPermission({ mode: "readwrite" });
+          }
+          if (perm !== "granted") {
+            setBackupStatus(`自動保存先「${autoFileHandle.name}」は権限待ちです（ボタンタップで再開）`);
+            return false;
+          }
+        }
+        const writable = await autoFileHandle.createWritable();
+        await writable.write(JSON.stringify(state, null, 2));
+        await writable.close();
+        const t = new Date().toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        setBackupStatus(`自動上書き保存済み（${autoFileHandle.name} / ${t}）`);
+        return true;
+      } catch (err) {
+        setBackupStatus(`自動保存に失敗しました（${autoFileHandle.name}）`);
+        return false;
+      }
+    }
+
+    function scheduleAutoBackup() {
+      if (!autoFileHandle) return;
+      clearTimeout(autoSaveTimer);
+      autoSaveTimer = setTimeout(() => { writeAutoBackupFile(false); }, 400);
+    }
+
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      scheduleAutoBackup();
     }
 
     function fmt(n) {
@@ -1883,6 +1987,70 @@
       updateAll();
     });
 
+    // 自動保存先の指定・解除
+    document.getElementById("selectAutoFileBtn").addEventListener("click", async () => {
+      if (typeof window.showSaveFilePicker !== "function") {
+        alert("このブラウザは保存先の直接指定・自動上書き保存に非対応です。「JSON保存」をご利用ください。");
+        return;
+      }
+      try {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, "0");
+        const d = String(now.getDate()).padStart(2, "0");
+        const handle = await window.showSaveFilePicker({
+          suggestedName: `cashflow-auto-${y}${m}${d}.json`,
+          types: [{ description: "JSON Backup", accept: { "application/json": [".json"] } }]
+        });
+        autoFileHandle = handle;
+        await persistFileHandle(handle);
+        syncAutoFileButtons();
+        await writeAutoBackupFile(true);
+      } catch (err) {
+        if (err && err.name !== "AbortError") {
+          setBackupStatus("保存先の指定をキャンセルしました。");
+        }
+      }
+    });
+
+    document.getElementById("clearAutoFileBtn").addEventListener("click", async () => {
+      autoFileHandle = null;
+      await clearPersistedFileHandle();
+      syncAutoFileButtons();
+      setBackupStatus("自動上書き保存を解除しました。");
+    });
+
+    // CSV書き出し
+    document.getElementById("exportCsvBtn").addEventListener("click", () => {
+      const cur = computeCurrent();
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      const filename = `cashflow-${y}${m}${d}.csv`;
+      const lines = [
+        ["月", "売上（円）", "経費（円）", "単月利益（円）"].join(",")
+      ];
+      state.months.forEach(item => {
+        const profit = (Number(item.sales) || 0) - (Number(item.expense) || 0);
+        lines.push([`${item.month}月`, item.sales || 0, item.expense || 0, profit].join(","));
+      });
+      lines.push(["年間見込み売上", Math.round(cur.sales), "", ""].join(","));
+      lines.push(["年間見込み経費", Math.round(cur.expense), "", ""].join(","));
+      lines.push(["今年の手残り見込み", Math.round(cur.netCash), "", ""].join(","));
+      const bom = "﻿";
+      const blob = new Blob([bom + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      setBackupStatus(`CSVを書き出しました（${filename}）`);
+    });
+
     // バックアップ保存（JSON）
     document.getElementById("exportJsonBtn").addEventListener("click", () => {
       const now = new Date();
@@ -1937,6 +2105,20 @@
     syncInputs();
     buildTable();
     updateAll();
+    loadPersistedFileHandle().then(async handle => {
+      if (!handle) return;
+      autoFileHandle = handle;
+      syncAutoFileButtons();
+      let perm = "prompt";
+      if (handle.queryPermission) {
+        try { perm = await handle.queryPermission({ mode: "readwrite" }); } catch {}
+      }
+      if (perm === "granted") {
+        await writeAutoBackupFile(false);
+      } else {
+        setBackupStatus(`自動保存先「${handle.name}」が登録済みです（保存ボタンを押すと再開）`);
+      }
+    });
   </script>
 </body>
 </html>
