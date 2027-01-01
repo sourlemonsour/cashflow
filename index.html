@@ -1035,6 +1035,16 @@
         </div>
       </div>
 
+      <div style="margin-top:14px;padding-top:12px;border-top:1px dashed var(--border);">
+        <div style="font-size:0.78rem;font-weight:700;color:var(--muted);margin-bottom:8px;">💾 バックアップ（JSON）</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <button id="exportJsonBtn" type="button">バックアップ保存</button>
+          <button id="importJsonBtn" type="button">復元する</button>
+          <input id="importJsonFile" type="file" accept=".json,application/json" style="display:none;" />
+          <span id="backupStatus" style="font-size:0.74rem;color:var(--muted);"></span>
+        </div>
+      </div>
+
       <div class="modal-actions" style="justify-content: space-between;">
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button id="sampleBtn" type="button">サンプル入力</button>
@@ -1871,6 +1881,57 @@
       buildTable();
       saveState();
       updateAll();
+    });
+
+    // バックアップ保存（JSON）
+    document.getElementById("exportJsonBtn").addEventListener("click", () => {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      const filename = `cashflow-backup-${y}${m}${d}.json`;
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      const st = document.getElementById("backupStatus");
+      if (st) st.textContent = `保存しました（${filename}）`;
+    });
+
+    // バックアップ復元（JSON）
+    const importJsonFile = document.getElementById("importJsonFile");
+    document.getElementById("importJsonBtn").addEventListener("click", () => {
+      importJsonFile.value = "";
+      importJsonFile.click();
+    });
+    importJsonFile.addEventListener("change", e => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(String(ev.target.result || ""));
+          if (!parsed || !Array.isArray(parsed.months) || parsed.months.length !== 12) {
+            alert("有効なバックアップファイルではありません。");
+            return;
+          }
+          state = Object.assign(defaultState(), parsed);
+          saveState();
+          syncInputs();
+          buildTable();
+          updateAll();
+          const st = document.getElementById("backupStatus");
+          if (st) st.textContent = `復元しました（${file.name}）`;
+        } catch {
+          alert("ファイルの読み込みに失敗しました。JSON形式か確認してください。");
+        }
+      };
+      reader.readAsText(file, "utf-8");
     });
 
     syncInputs();
