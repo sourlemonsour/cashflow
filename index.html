@@ -735,6 +735,7 @@
         <div class="brand-text">
           <span class="brand-title">手残り予測</span>
           <span class="brand-tag">アプリ</span>
+          <button id="headerSaveBtn" type="button" style="padding:5px 10px;border-radius:999px;font-size:0.78rem;font-weight:800;background:#059669;color:#fff;border:none;box-shadow:var(--shadow);margin-left:4px;transform:translateY(-2px);">💾 保存</button>
         </div>
       </div>
       <div class="header-actions">
@@ -1038,7 +1039,7 @@
       <div style="margin-top:14px;padding-top:12px;border-top:1px dashed var(--border);">
         <div style="font-size:0.78rem;font-weight:700;color:var(--muted);margin-bottom:8px;">💾 バックアップ・書き出し</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-          <button id="selectAutoFileBtn" type="button">自動保存先を指定</button>
+          <button id="selectAutoFileBtn" type="button">保存先を指定</button>
           <button id="clearAutoFileBtn" type="button" style="display:none;">解除</button>
           <button id="exportJsonBtn" type="button">JSON保存</button>
           <button id="importJsonBtn" type="button">JSON復元</button>
@@ -1047,7 +1048,7 @@
         </div>
         <div id="backupStatus" style="font-size:0.74rem;color:var(--muted);margin-top:6px;"></div>
         <div style="font-size:0.71rem;color:var(--muted);margin-top:2px;">
-          ※自動上書き保存は Chrome / Edge 等の File System Access API に対応（iPhone Safari 等は非対応のためJSON保存をご利用ください）。
+          ※保存先指定＆上書き保存は Chrome / Edge 等の File System Access API に対応（iPhone Safari 等は非対応のため、タイトル横の「保存」または「JSON保存」をご利用ください）。
         </div>
       </div>
 
@@ -1345,7 +1346,7 @@
         await writable.write(JSON.stringify(state, null, 2));
         await writable.close();
         const t = new Date().toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-        setBackupStatus(`自動上書き保存済み（${autoFileHandle.name} / ${t}）`);
+        setBackupStatus(`保存済み（${autoFileHandle.name} / ${t}）`);
         return true;
       } catch (err) {
         setBackupStatus(`自動保存に失敗しました（${autoFileHandle.name}）`);
@@ -1353,15 +1354,34 @@
       }
     }
 
-    function scheduleAutoBackup() {
-      if (!autoFileHandle) return;
-      clearTimeout(autoSaveTimer);
-      autoSaveTimer = setTimeout(() => { writeAutoBackupFile(false); }, 400);
+    function downloadJsonBackup() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      const filename = `cashflow-backup-${y}${m}${d}.json`;
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      setBackupStatus(`保存しました（${filename}）`);
+    }
+
+    async function saveToSpecifiedTarget() {
+      if (autoFileHandle && typeof autoFileHandle.createWritable === "function") {
+        const ok = await writeAutoBackupFile(true);
+        if (ok) return;
+      }
+      downloadJsonBackup();
     }
 
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      scheduleAutoBackup();
     }
 
     function fmt(n) {
@@ -1987,10 +2007,15 @@
       updateAll();
     });
 
-    // 自動保存先の指定・解除
+    // タイトル横の保存ボタン（保存先指定済みならそこへ上書き、未対応/未指定ならJSONダウンロード）
+    document.getElementById("headerSaveBtn").addEventListener("click", async () => {
+      await saveToSpecifiedTarget();
+    });
+
+    // 保存先の指定・解除（入力時の自動上書きはせず、保存ボタン押下時に保存）
     document.getElementById("selectAutoFileBtn").addEventListener("click", async () => {
       if (typeof window.showSaveFilePicker !== "function") {
-        alert("このブラウザは保存先の直接指定・自動上書き保存に非対応です。「JSON保存」をご利用ください。");
+        alert("このブラウザは保存先の直接指定に非対応です。「JSON保存」をご利用ください。");
         return;
       }
       try {
@@ -1999,13 +2024,13 @@
         const m = String(now.getMonth() + 1).padStart(2, "0");
         const d = String(now.getDate()).padStart(2, "0");
         const handle = await window.showSaveFilePicker({
-          suggestedName: `cashflow-auto-${y}${m}${d}.json`,
+          suggestedName: `cashflow-backup-${y}${m}${d}.json`,
           types: [{ description: "JSON Backup", accept: { "application/json": [".json"] } }]
         });
         autoFileHandle = handle;
         await persistFileHandle(handle);
         syncAutoFileButtons();
-        await writeAutoBackupFile(true);
+        setBackupStatus(`保存先を設定しました（${handle.name}）。「保存」ボタンで上書き保存されます。`);
       } catch (err) {
         if (err && err.name !== "AbortError") {
           setBackupStatus("保存先の指定をキャンセルしました。");
@@ -2017,7 +2042,7 @@
       autoFileHandle = null;
       await clearPersistedFileHandle();
       syncAutoFileButtons();
-      setBackupStatus("自動上書き保存を解除しました。");
+      setBackupStatus("保存先の指定を解除しました。");
     });
 
     // CSV書き出し
@@ -2029,15 +2054,15 @@
       const d = String(now.getDate()).padStart(2, "0");
       const filename = `cashflow-${y}${m}${d}.csv`;
       const lines = [
-        ["月", "売上（円）", "経費（円）", "単月利益（円）"].join(",")
+        ["年", "月", "売上（円）", "経費（円）", "単月利益（円）"].join(",")
       ];
       state.months.forEach(item => {
         const profit = (Number(item.sales) || 0) - (Number(item.expense) || 0);
-        lines.push([`${item.month}月`, item.sales || 0, item.expense || 0, profit].join(","));
+        lines.push([`${y}年`, `${item.month}月`, item.sales || 0, item.expense || 0, profit].join(","));
       });
-      lines.push(["年間見込み売上", Math.round(cur.sales), "", ""].join(","));
-      lines.push(["年間見込み経費", Math.round(cur.expense), "", ""].join(","));
-      lines.push(["今年の手残り見込み", Math.round(cur.netCash), "", ""].join(","));
+      lines.push([`${y}年`, "年間見込み売上", Math.round(cur.sales), "", ""].join(","));
+      lines.push([`${y}年`, "年間見込み経費", Math.round(cur.expense), "", ""].join(","));
+      lines.push([`${y}年`, "今年の手残り見込み", Math.round(cur.netCash), "", ""].join(","));
       const bom = "﻿";
       const blob = new Blob([bom + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
@@ -2053,22 +2078,7 @@
 
     // バックアップ保存（JSON）
     document.getElementById("exportJsonBtn").addEventListener("click", () => {
-      const now = new Date();
-      const y = now.getFullYear();
-      const m = String(now.getMonth() + 1).padStart(2, "0");
-      const d = String(now.getDate()).padStart(2, "0");
-      const filename = `cashflow-backup-${y}${m}${d}.json`;
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      const st = document.getElementById("backupStatus");
-      if (st) st.textContent = `保存しました（${filename}）`;
+      downloadJsonBackup();
     });
 
     // バックアップ復元（JSON）
@@ -2114,9 +2124,9 @@
         try { perm = await handle.queryPermission({ mode: "readwrite" }); } catch {}
       }
       if (perm === "granted") {
-        await writeAutoBackupFile(false);
+        setBackupStatus(`保存先「${handle.name}」が設定済みです（保存ボタンで上書き保存）`);
       } else {
-        setBackupStatus(`自動保存先「${handle.name}」が登録済みです（保存ボタンを押すと再開）`);
+        setBackupStatus(`保存先「${handle.name}」が登録済みです（保存ボタンを押すと権限確認後に保存）`);
       }
     });
   </script>
