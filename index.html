@@ -969,6 +969,7 @@
                 </div>
               </div>
               <div class="hero-bd-item"><span class="hero-bd-label">今年払う税等</span><span id="curBdTax" class="hero-bd-val">0 円</span></div>
+              <div class="hero-bd-item"><span class="hero-bd-label">課税所得見込み</span><span id="curBdTaxable" class="hero-bd-val">0 円</span></div>
             </div>
             <div class="hero-tax-box">
               <div class="hero-tax-head">
@@ -1061,6 +1062,7 @@
                 </div>
               </div>
               <div class="hero-bd-item"><span class="hero-bd-label">翌年払う税等</span><span id="nextBdTax" class="hero-bd-val">0 円</span></div>
+              <div class="hero-bd-item"><span class="hero-bd-label">課税所得見込み</span><span id="nextBdTaxable" class="hero-bd-val">0 円</span></div>
             </div>
             <div class="hero-tax-box">
               <div class="hero-tax-head">
@@ -1871,6 +1873,7 @@
         netCash: curNetCashSim
       };
       setBar("cur", curBarData);
+      document.getElementById("curBdTaxable").textContent = fmt(curTaxableSim);
       updateTaxBracketUI("cur", curTaxableSim);
 
       // 裏面：次年度
@@ -1906,6 +1909,7 @@
       document.getElementById("nextBdTax").textContent = fmt(nextSim.incomeTax + nextSim.resident + nextSim.health + nextSim.pension);
       setBar("next", nextSim);
       const nextTaxableSim = Math.max(0, nextSim.sales - nextSim.expense - state.deductionTotal - (nextSim.health + nextSim.pension));
+      document.getElementById("nextBdTaxable").textContent = fmt(nextTaxableSim);
       updateTaxBracketUI("next", nextTaxableSim);
 
       // 実質割引率
