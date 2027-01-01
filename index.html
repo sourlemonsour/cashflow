@@ -427,6 +427,29 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
+    .hero-bd-expense-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-left: 14px;
+    }
+    .hero-bd-expense-row .hero-bd-val {
+      padding-left: 0;
+    }
+    .hero-exp-ratio {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #334155;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(15, 23, 42, 0.14);
+      border-radius: 999px;
+      padding: 2px 8px;
+      white-space: nowrap;
+    }
     .hero-advice-btn {
       padding: 5px 10px;
       border-radius: 999px;
@@ -750,7 +773,14 @@
             </div>
             <div class="hero-breakdown">
               <div class="hero-bd-item"><span class="hero-bd-label">見込み売上</span><span id="curBdSales" class="hero-bd-val">0 円</span></div>
-              <div class="hero-bd-item"><span class="hero-bd-label">経費</span><span id="curBdExpense" class="hero-bd-val">0 円</span></div>
+              <div class="hero-bd-item">
+                <span class="hero-bd-label">経費</span>
+                <div class="hero-bd-expense-row">
+                  <span id="curBdExpense" class="hero-bd-val">0 円</span>
+                  <span id="curExpRatioPill" class="hero-exp-ratio">経費率：—</span>
+                  <button type="button" class="tax-info-btn" data-open-expense-ratio title="経費率の目安" aria-label="経費率の目安">💡</button>
+                </div>
+              </div>
               <div class="hero-bd-item"><span class="hero-bd-label">今年払う税等</span><span id="curBdTax" class="hero-bd-val">0 円</span></div>
             </div>
             <div class="hero-tax-box">
@@ -830,7 +860,14 @@
             </div>
             <div class="hero-breakdown">
               <div class="hero-bd-item"><span class="hero-bd-label">見込み売上</span><span id="nextBdSales" class="hero-bd-val">0 円</span></div>
-              <div class="hero-bd-item"><span class="hero-bd-label">経費</span><span id="nextBdExpense" class="hero-bd-val">0 円</span></div>
+              <div class="hero-bd-item">
+                <span class="hero-bd-label">経費</span>
+                <div class="hero-bd-expense-row">
+                  <span id="nextBdExpense" class="hero-bd-val">0 円</span>
+                  <span id="nextExpRatioPill" class="hero-exp-ratio">経費率：—</span>
+                  <button type="button" class="tax-info-btn" data-open-expense-ratio title="経費率の目安" aria-label="経費率の目安">💡</button>
+                </div>
+              </div>
               <div class="hero-bd-item"><span class="hero-bd-label">翌年払う税等</span><span id="nextBdTax" class="hero-bd-val">0 円</span></div>
             </div>
             <div class="hero-tax-box">
@@ -1082,21 +1119,34 @@
         <h2 id="modalAdviceTitle">🧭 今のあなたへのアドバイス</h2>
         <button id="closeAdviceBtn" type="button">✕</button>
       </div>
-      <div class="advice-card" style="margin-bottom:10px;">
+      <div class="advice-card" style="margin-bottom:0;">
         <p id="modalAdviceText" class="advice-text">売上と経費を入力すると、節税のために無理な経費を使うべきかどうかの目安が表示されます。</p>
+      </div>
+      <div class="modal-actions">
+        <button id="doneAdviceBtn" type="button" class="primary">とじる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- モーダル5：経費率の目安チェック -->
+  <div id="expenseRatioModal" class="modal-backdrop">
+    <div class="modal" style="max-width: 480px;">
+      <div class="modal-header">
+        <h2>💡 経費率の目安チェック（世の平均比較）</h2>
+        <button id="closeExpenseRatioBtn" type="button">✕</button>
       </div>
       <div id="expenseRatioBox" style="background:#f8fafc;border:1px solid var(--border);border-radius:12px;padding:12px 14px;font-size:0.83rem;">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;flex-wrap:wrap;">
-          <strong>📊 経費率の目安チェック（世の平均比較）</strong>
+          <strong>判定結果</strong>
           <span id="expenseRatioBadge" style="display:inline-block;padding:2px 9px;border-radius:999px;font-size:0.74rem;font-weight:800;background:#e2e8f0;color:#334155;">未入力</span>
         </div>
         <div id="expenseRatioSummary" style="font-weight:700;margin-bottom:4px;">現在の経費率：—</div>
-        <p id="expenseRatioText" style="margin:0 0 8px;color:#475569;line-height:1.55;">
+        <p id="expenseRatioText" style="margin:0 0 10px;color:#475569;line-height:1.55;">
           売上と経費を入力すると、一般的なフリーランス・個人事業主の経費率の目安（目安：20〜40%前後）と比べた判定を表示します。
         </p>
-        <details style="border-top:1px dashed var(--border);padding-top:8px;">
-          <summary style="cursor:pointer;font-size:0.78rem;font-weight:700;color:#334155;user-select:none;">判定の目安を見る ▾</summary>
-          <div style="margin-top:8px;display:flex;flex-direction:column;gap:5px;font-size:0.76rem;">
+        <div style="border-top:1px dashed var(--border);padding-top:8px;">
+          <div style="font-size:0.78rem;font-weight:700;color:#334155;margin-bottom:6px;">📊 判定の目安</div>
+          <div style="display:flex;flex-direction:column;gap:5px;font-size:0.76rem;">
             <div data-ratio-tier="low" style="display:flex;justify-content:space-between;gap:8px;padding:6px 8px;border-radius:8px;background:#fff;border:1px solid var(--border);">
               <span><strong>20%未満</strong>：まだ余裕あり</span>
               <span style="color:#64748b;">必要なら使える</span>
@@ -1117,16 +1167,16 @@
           <div style="margin-top:6px;font-size:0.72rem;color:#64748b;">
             ※業種で大きく変わります（IT・制作・コンサル系は15〜35%、仕入れや店舗がある業種は高めが一般的）。
           </div>
-        </details>
+        </div>
       </div>
       <div class="modal-actions">
-        <button id="doneAdviceBtn" type="button" class="primary">とじる</button>
+        <button id="doneExpenseRatioBtn" type="button" class="primary">とじる</button>
       </div>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY = "cashflow_swipe_v30";
+    const STORAGE_KEY = "cashflow_swipe_v31";
     const TAX_BRACKETS = [
       { max: 1949000, rate: 0.05, deduction: 0 },
       { max: 3299000, rate: 0.10, deduction: 97500 },
@@ -1428,6 +1478,10 @@
       document.getElementById("curHeroCash").textContent = fmt(cur.netCash);
       document.getElementById("curBdSales").textContent = fmt(cur.sales);
       document.getElementById("curBdExpense").textContent = fmt(cur.expense);
+      const curRatioPill = document.getElementById("curExpRatioPill");
+      if (curRatioPill) {
+        curRatioPill.textContent = cur.sales > 0 ? `経費率：${((cur.expense / cur.sales) * 100).toFixed(1)}%` : "経費率：—";
+      }
       document.getElementById("curBdTax").textContent = fmt(cur.incomeTax + cur.resident + cur.health + cur.pension);
       const curExpSim = cur.expense + curSimAddExpense;
       const curTaxableSim = Math.max(0, cur.sales - curExpSim - state.deductionTotal);
@@ -1459,6 +1513,10 @@
       document.getElementById("nextHeroCash").textContent = fmt(nextSim.netCash);
       document.getElementById("nextBdSales").textContent = fmt(nextSim.sales);
       document.getElementById("nextBdExpense").textContent = fmt(nextSim.expense);
+      const nextRatioPill = document.getElementById("nextExpRatioPill");
+      if (nextRatioPill) {
+        nextRatioPill.textContent = nextSim.sales > 0 ? `経費率：${((nextSim.expense / nextSim.sales) * 100).toFixed(1)}%` : "経費率：—";
+      }
       document.getElementById("nextBdTax").textContent = fmt(nextSim.incomeTax + nextSim.resident + nextSim.health + nextSim.pension);
       setBar("next", nextSim);
       const nextTaxableSim = Math.max(0, nextSim.sales - nextSim.expense - state.deductionTotal);
@@ -1649,12 +1707,19 @@
     const monthsModal = document.getElementById("monthsModal");
     const superNoteModal = document.getElementById("superNoteModal");
     const adviceModal = document.getElementById("adviceModal");
+    const expenseRatioModal = document.getElementById("expenseRatioModal");
 
     document.querySelectorAll("[data-open-advice]").forEach(btn => {
       btn.addEventListener("click", () => adviceModal.classList.add("open"));
     });
     document.getElementById("closeAdviceBtn").addEventListener("click", () => adviceModal.classList.remove("open"));
     document.getElementById("doneAdviceBtn").addEventListener("click", () => adviceModal.classList.remove("open"));
+
+    document.querySelectorAll("[data-open-expense-ratio]").forEach(btn => {
+      btn.addEventListener("click", () => expenseRatioModal.classList.add("open"));
+    });
+    document.getElementById("closeExpenseRatioBtn").addEventListener("click", () => expenseRatioModal.classList.remove("open"));
+    document.getElementById("doneExpenseRatioBtn").addEventListener("click", () => expenseRatioModal.classList.remove("open"));
 
     document.querySelectorAll("[data-open-super-note]").forEach(btn => {
       btn.addEventListener("click", () => superNoteModal.classList.add("open"));
@@ -1670,7 +1735,7 @@
     document.getElementById("closeMonthsBtn").addEventListener("click", () => monthsModal.classList.remove("open"));
     document.getElementById("doneMonthsBtn").addEventListener("click", () => monthsModal.classList.remove("open"));
 
-    [settingsModal, monthsModal, superNoteModal, adviceModal].forEach(backdrop => {
+    [settingsModal, monthsModal, superNoteModal, adviceModal, expenseRatioModal].forEach(backdrop => {
       backdrop.addEventListener("click", e => {
         if (e.target === backdrop) backdrop.classList.remove("open");
       });
