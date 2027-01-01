@@ -1091,12 +1091,33 @@
           <span id="expenseRatioBadge" style="display:inline-block;padding:2px 9px;border-radius:999px;font-size:0.74rem;font-weight:800;background:#e2e8f0;color:#334155;">未入力</span>
         </div>
         <div id="expenseRatioSummary" style="font-weight:700;margin-bottom:4px;">現在の経費率：—</div>
-        <p id="expenseRatioText" style="margin:0;color:#475569;line-height:1.55;">
+        <p id="expenseRatioText" style="margin:0 0 8px;color:#475569;line-height:1.55;">
           売上と経費を入力すると、一般的なフリーランス・個人事業主の経費率の目安（目安：20〜40%前後）と比べた判定を表示します。
         </p>
-        <div style="margin-top:6px;font-size:0.72rem;color:#64748b;">
-          ※業種で大きく変わります（IT・制作・コンサル系は15〜35%、仕入れや店舗がある業種は高めが一般的）。
-        </div>
+        <details style="border-top:1px dashed var(--border);padding-top:8px;">
+          <summary style="cursor:pointer;font-size:0.78rem;font-weight:700;color:#334155;user-select:none;">判定の目安を見る ▾</summary>
+          <div style="margin-top:8px;display:flex;flex-direction:column;gap:5px;font-size:0.76rem;">
+            <div data-ratio-tier="low" style="display:flex;justify-content:space-between;gap:8px;padding:6px 8px;border-radius:8px;background:#fff;border:1px solid var(--border);">
+              <span><strong>20%未満</strong>：まだ余裕あり</span>
+              <span style="color:#64748b;">必要なら使える</span>
+            </div>
+            <div data-ratio-tier="good" style="display:flex;justify-content:space-between;gap:8px;padding:6px 8px;border-radius:8px;background:#fff;border:1px solid var(--border);">
+              <span><strong>20〜40%</strong>：ちょうどいい水準</span>
+              <span style="color:#64748b;">バランス良好</span>
+            </div>
+            <div data-ratio-tier="mid" style="display:flex;justify-content:space-between;gap:8px;padding:6px 8px;border-radius:8px;background:#fff;border:1px solid var(--border);">
+              <span><strong>40%超〜60%</strong>：やや使い過ぎ注意</span>
+              <span style="color:#64748b;">固定費見直し目安</span>
+            </div>
+            <div data-ratio-tier="high" style="display:flex;justify-content:space-between;gap:8px;padding:6px 8px;border-radius:8px;background:#fff;border:1px solid var(--border);">
+              <span><strong>60%超</strong>：使い過ぎ注意</span>
+              <span style="color:#64748b;">現金温存優先</span>
+            </div>
+          </div>
+          <div style="margin-top:6px;font-size:0.72rem;color:#64748b;">
+            ※業種で大きく変わります（IT・制作・コンサル系は15〜35%、仕入れや店舗がある業種は高めが一般的）。
+          </div>
+        </details>
       </div>
       <div class="modal-actions">
         <button id="doneAdviceBtn" type="button" class="primary">とじる</button>
@@ -1105,7 +1126,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "cashflow_swipe_v29";
+    const STORAGE_KEY = "cashflow_swipe_v30";
     const TAX_BRACKETS = [
       { max: 1949000, rate: 0.05, deduction: 0 },
       { max: 3299000, rate: 0.10, deduction: 97500 },
@@ -1486,6 +1507,7 @@
       const ratioSummary = document.getElementById("expenseRatioSummary");
       const ratioText = document.getElementById("expenseRatioText");
       if (ratioBadge && ratioSummary && ratioText) {
+        let activeTier = "";
         if (activeSales <= 0) {
           ratioBadge.textContent = "未入力";
           ratioBadge.style.background = "#e2e8f0";
@@ -1497,27 +1519,37 @@
           const ratioStr = ratio.toFixed(1) + "%";
           ratioSummary.textContent = `現在の経費率：${ratioStr}（売上 ${fmt(activeSales)} に対して 経費 ${fmt(activeExpense)}）`;
           if (ratio < 20) {
+            activeTier = "low";
             ratioBadge.textContent = "まだ余裕あり（必要なら使える）";
             ratioBadge.style.background = "#dbeafe";
             ratioBadge.style.color = "#1e40af";
             ratioText.textContent = "一般的な目安（20〜40%前後）より低めです。仕事に必要なPC・機材・ソフト・学びへの投資があるなら、節税も兼ねて検討しやすい水準です。もちろん無理に使う必要はなく、手元現金を残す選択も正解です。";
           } else if (ratio <= 40) {
+            activeTier = "good";
             ratioBadge.textContent = "ちょうどいい水準";
             ratioBadge.style.background = "#d1fae5";
             ratioBadge.style.color = "#065f46";
             ratioText.textContent = "一般的な個人事業主・フリーランスの目安（20〜40%前後）のど真ん中です。節税と手残り現金のバランスが取りやすい状態なので、あとは「本当に仕事に必要か」で判断すればOKです。";
           } else if (ratio <= 60) {
+            activeTier = "mid";
             ratioBadge.textContent = "やや使い過ぎ注意";
             ratioBadge.style.background = "#fef3c7";
             ratioBadge.style.color = "#92400e";
             ratioText.textContent = "一般的な目安よりやや高めです（仕入れや外注・家賃が多い業種なら自然な範囲）。節税目的の追加出費はいったん控えて、効果の薄い固定費がないか見直してみるのがおすすめです。";
           } else {
+            activeTier = "high";
             ratioBadge.textContent = "使い過ぎ注意";
             ratioBadge.style.background = "#fee2e2";
             ratioBadge.style.color = "#991b1b";
             ratioText.textContent = "売上の6割以上が経費になっています。開業直後や大型設備の購入、原価の高い業種でなければ、手元の現金が残りにくい状態です。節税のための支出は避け、現金温存を最優先にしましょう。";
           }
         }
+        document.querySelectorAll("[data-ratio-tier]").forEach(row => {
+          const hit = row.dataset.ratioTier === activeTier;
+          row.style.background = hit ? "#fef9c3" : "#fff";
+          row.style.borderColor = hit ? "#eab308" : "var(--border)";
+          row.style.fontWeight = hit ? "700" : "400";
+        });
       }
       const activeTaxable = state.isFlipped ? nextTaxableSim : cur.taxable;
       const flooredActive = Math.floor(Math.max(0, activeTaxable) / 1000) * 1000;
