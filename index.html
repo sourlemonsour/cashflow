@@ -606,7 +606,18 @@
     .sheet-trigger-sub { font-size: 0.78rem; color: var(--muted); font-weight: 500; }
     .sheet-trigger-arrow { font-size: 1.2rem; color: var(--muted); }
 
-    .sim-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .sim-buttons {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .sim-buttons .sim-btn {
+      padding: 7px 4px;
+      text-align: center;
+      white-space: nowrap;
+      font-size: 0.8rem;
+    }
     .sim-custom-row {
       display: flex;
       align-items: center;
@@ -840,11 +851,9 @@
             </div>
             <div class="sim-buttons" id="curSimButtons">
               <button type="button" class="sim-btn active" data-add="0">＋0円</button>
-              <button type="button" class="sim-btn" data-add="10000">＋1万円</button>
               <button type="button" class="sim-btn" data-add="50000">＋5万円</button>
               <button type="button" class="sim-btn" data-add="100000">＋10万円</button>
               <button type="button" class="sim-btn" data-add="300000">＋30万円</button>
-              <button type="button" class="sim-btn" data-add="500000">＋50万円</button>
             </div>
             <div class="sim-custom-row">
               <label for="curSimCustomInput">自由入力：</label>
@@ -929,11 +938,9 @@
             </div>
             <div class="sim-buttons" id="simButtons">
               <button type="button" class="sim-btn active" data-add="0">＋0円</button>
-              <button type="button" class="sim-btn" data-add="10000">＋1万円</button>
               <button type="button" class="sim-btn" data-add="50000">＋5万円</button>
               <button type="button" class="sim-btn" data-add="100000">＋10万円</button>
               <button type="button" class="sim-btn" data-add="300000">＋30万円</button>
-              <button type="button" class="sim-btn" data-add="500000">＋50万円</button>
             </div>
             <div class="sim-custom-row">
               <label for="simCustomInput">自由入力：</label>
@@ -1171,7 +1178,7 @@
   <div id="expenseRatioModal" class="modal-backdrop">
     <div class="modal" style="max-width: 480px;">
       <div class="modal-header">
-        <h2>💡 経費率の目安チェック（世の平均比較）</h2>
+        <h2>💡 経費率の目安チェック（平均比較）</h2>
         <button id="closeExpenseRatioBtn" type="button">✕</button>
       </div>
       <div id="expenseRatioBox" style="background:#f8fafc;border:1px solid var(--border);border-radius:12px;padding:12px 14px;font-size:0.83rem;">
@@ -1184,12 +1191,12 @@
           売上と経費を入力すると、一般的なフリーランス・個人事業主の経費率の目安（目安：20〜40%前後）と比べた判定を表示します。
         </p>
         <div style="margin-bottom:10px;">
-          <div style="font-size:0.76rem;font-weight:700;color:#334155;margin-bottom:6px;">🏷️ 業種タイプで目安を切り替え</div>
-          <div id="industryPresetBtns" style="display:flex;flex-wrap:wrap;gap:6px;">
-            <button type="button" class="sim-btn" data-preset="general" style="font-size:0.75rem;padding:5px 10px;">標準 (20〜40%)</button>
-            <button type="button" class="sim-btn" data-preset="it" style="font-size:0.75rem;padding:5px 10px;">IT・制作・コンサル (15〜35%)</button>
-            <button type="button" class="sim-btn" data-preset="retail" style="font-size:0.75rem;padding:5px 10px;">物販・店舗・仕入あり (40〜70%)</button>
-          </div>
+          <label for="industryPresetSelect" style="display:block;font-size:0.76rem;font-weight:700;color:#334155;margin-bottom:6px;">🏷️ 業種タイプで目安を切り替え</label>
+          <select id="industryPresetSelect" style="width:100%;padding:8px 10px;border-radius:9px;border:1px solid var(--border);background:#fff;color:var(--text);font-size:0.86rem;font-weight:600;">
+            <option value="general">標準 (20〜40%)</option>
+            <option value="it">IT・制作・コンサル (15〜35%)</option>
+            <option value="retail">物販・店舗・仕入あり (40〜70%)</option>
+          </select>
         </div>
         <div style="border-top:1px dashed var(--border);padding-top:8px;">
           <div style="font-size:0.78rem;font-weight:700;color:#334155;margin-bottom:6px;">📊 判定の目安</div>
@@ -1212,7 +1219,7 @@
             </div>
           </div>
           <div id="industryNoteText" style="margin-top:6px;font-size:0.72rem;color:#64748b;">
-            ※業種で大きく変わります（上のボタンであなたの業種に近い基準へ切り替えられます）。
+            ※業種で大きく変わります（上のプルダウンであなたの業種に近い基準へ切り替えられます）。
           </div>
         </div>
       </div>
@@ -1654,9 +1661,8 @@
       };
       const presetKey = INDUSTRY_PRESETS[state.industryPreset] ? state.industryPreset : "general";
       const preset = INDUSTRY_PRESETS[presetKey];
-      document.querySelectorAll("#industryPresetBtns .sim-btn").forEach(b => {
-        b.classList.toggle("active", b.dataset.preset === presetKey);
-      });
+      const presetSelect = document.getElementById("industryPresetSelect");
+      if (presetSelect) presetSelect.value = presetKey;
       const tl = document.getElementById("tierLowLabel");
       const tg = document.getElementById("tierGoodLabel");
       const tm = document.getElementById("tierMidLabel");
@@ -1896,12 +1902,10 @@
       });
     });
 
-    document.querySelectorAll("#industryPresetBtns .sim-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        state.industryPreset = btn.dataset.preset || "general";
-        saveState();
-        updateAll();
-      });
+    document.getElementById("industryPresetSelect").addEventListener("change", e => {
+      state.industryPreset = e.target.value || "general";
+      saveState();
+      updateAll();
     });
 
     const simCustomInput = document.getElementById("simCustomInput");
