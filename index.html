@@ -716,6 +716,30 @@
       margin-top: 14px;
       flex-wrap: wrap;
     }
+    .manual-section {
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      font-size: 0.84rem;
+      line-height: 1.6;
+    }
+    .manual-section h3 {
+      margin: 0 0 6px;
+      font-size: 0.92rem;
+      color: #0f172a;
+    }
+    .manual-section ul {
+      margin: 4px 0 0;
+      padding-left: 18px;
+    }
+    .manual-section li { margin-bottom: 4px; }
+    .manual-warn {
+      background: #fffbeb;
+      border-color: #f59e0b;
+      color: #78350f;
+    }
 
     /* 設定モーダル内タブ */
     .modal-tabs {
@@ -794,6 +818,7 @@
         </div>
       </div>
       <div class="header-actions">
+        <button id="openManualBtn" type="button" class="icon-btn" title="取説・ご注意" aria-label="取説・ご注意">📖</button>
         <button id="openMonthsBtn" type="button" class="icon-btn" title="毎月の売上・経費" aria-label="毎月の売上・経費">🗓️</button>
         <button id="openSettingsBtn" type="button" class="icon-btn" title="設定" aria-label="設定">⚙️</button>
       </div>
@@ -1259,6 +1284,49 @@
       </div>
       <div class="modal-actions">
         <button id="doneExpenseRatioBtn" type="button" class="primary">とじる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- モーダル6：取説・ご注意 -->
+  <div id="manualModal" class="modal-backdrop">
+    <div class="modal" style="max-width: 560px;">
+      <div class="modal-header">
+        <h2>📖 取説・ご注意</h2>
+        <button id="closeManualBtn" type="button">✕</button>
+      </div>
+
+      <div class="manual-section manual-warn">
+        <h3>⚠️ あくまで「予測」です（実際とは異なります）</h3>
+        <ul>
+          <li>本アプリの金額は、入力された売上・経費・設定をもとにした<strong>概算シミュレーション</strong>です。</li>
+          <li>住民税・国保の料率や上限、控除、青色申告要件、特例、自治体ごとのルールは反映しきれないため、実際の納税額や手残りとズレます。</li>
+          <li>確定申告や資金繰りの最終判断は、税理士・自治体・公式案内をご確認ください。</li>
+        </ul>
+      </div>
+
+      <div class="manual-section">
+        <h3>🧭 基本の使い方</h3>
+        <ul>
+          <li><strong>今年 / 来年の切替</strong>：横スワイプ、または「来年へ → / ← 今年へ」ボタンで切り替えます。</li>
+          <li><strong>🗓️ 毎月の売上・経費</strong>：月ごとの売上・経費を入力します（初期状態は0円、年金も0円スタート）。</li>
+          <li><strong>⚙️ 設定</strong>：住民税・国保の年額、国民年金、控除、申告区分、来年見込みの前提を設定します。</li>
+          <li><strong>⚡ / 🧪 おためし</strong>：＋0円・＋5万円・＋10万円・＋30万円や自由入力で、追加経費の目安を確認できます。</li>
+          <li><strong>💡 経費率の目安チェック（平均比較）</strong>：業種プルダウンで目安を切り替えられます。</li>
+        </ul>
+      </div>
+
+      <div class="manual-section">
+        <h3>💾 保存の仕組みと外部流出の注意点</h3>
+        <ul>
+          <li><strong>自動保存（localStorage）</strong>：お使いのブラウザ内に保存されます。アプリ自体から外部サーバーへ送信する仕組みはありません。</li>
+          <li><strong>JSON保存 / CSV書き出し</strong>：端末側でファイルを生成してダウンロードします（端末フォルダへ自動上書き保存はしません）。</li>
+          <li><strong>流出リスクを減らすコツ</strong>：iCloud Drive・Google Driveなどのクラウド同期フォルダにJSONを置きっぱなしにしない、共有端末で使わない、チャットやメールへの誤添付に注意する、が安心です。</li>
+        </ul>
+      </div>
+
+      <div class="modal-actions">
+        <button id="doneManualBtn" type="button" class="primary">とじる</button>
       </div>
     </div>
   </div>
@@ -1942,7 +2010,12 @@
     document.getElementById("closeMonthsBtn").addEventListener("click", () => monthsModal.classList.remove("open"));
     document.getElementById("doneMonthsBtn").addEventListener("click", () => monthsModal.classList.remove("open"));
 
-    [settingsModal, monthsModal, superNoteModal, adviceModal, expenseRatioModal].forEach(backdrop => {
+        const manualModal = document.getElementById("manualModal");
+    document.getElementById("openManualBtn").addEventListener("click", () => manualModal.classList.add("open"));
+    document.getElementById("closeManualBtn").addEventListener("click", () => manualModal.classList.remove("open"));
+    document.getElementById("doneManualBtn").addEventListener("click", () => manualModal.classList.remove("open"));
+
+    [settingsModal, monthsModal, superNoteModal, adviceModal, expenseRatioModal, manualModal].forEach(backdrop => {
       backdrop.addEventListener("click", e => {
         if (e.target === backdrop) backdrop.classList.remove("open");
       });
