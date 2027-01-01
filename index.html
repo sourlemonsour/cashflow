@@ -969,6 +969,8 @@
                 </div>
               </div>
               <div class="hero-bd-item"><span class="hero-bd-label">今年払う税等</span><span id="curBdTax" class="hero-bd-val">0 円</span></div>
+              <div class="hero-bd-item"><span class="hero-bd-label">消費税納税見込み（別枠）</span><span id="curBdConsumptionTax" class="hero-bd-val">0 円</span></div>
+              <div class="hero-bd-item"><span class="hero-bd-label">源泉徴収見込み / 申告精算</span><span id="curBdWithholding" class="hero-bd-val">0 円</span></div>
               <div class="hero-bd-item"><span class="hero-bd-label">課税所得見込み</span><span id="curBdTaxable" class="hero-bd-val">0 円</span></div>
             </div>
             <div class="hero-tax-box">
@@ -1062,6 +1064,8 @@
                 </div>
               </div>
               <div class="hero-bd-item"><span class="hero-bd-label">翌年払う税等</span><span id="nextBdTax" class="hero-bd-val">0 円</span></div>
+              <div class="hero-bd-item"><span class="hero-bd-label">消費税納税見込み（別枠）</span><span id="nextBdConsumptionTax" class="hero-bd-val">0 円</span></div>
+              <div class="hero-bd-item"><span class="hero-bd-label">源泉徴収見込み / 申告精算</span><span id="nextBdWithholding" class="hero-bd-val">0 円</span></div>
               <div class="hero-bd-item"><span class="hero-bd-label">課税所得見込み</span><span id="nextBdTaxable" class="hero-bd-val">0 円</span></div>
             </div>
             <div class="hero-tax-box">
@@ -1208,6 +1212,36 @@
             <label for="expectedMonthlySales">未入力月の売上見込み（円/月）</label>
             <input id="expectedMonthlySales" type="number" min="0" step="10000" placeholder="0" value="0" />
             <div class="help">0なら入力済み月の平均で自動計算</div>
+          </div>
+        </div>
+
+        <div style="margin-top:10px;padding-top:12px;border-top:1px dashed var(--border);">
+          <div style="font-size:0.82rem;font-weight:800;color:#0f172a;margin-bottom:8px;">⚡ 源泉徴収・消費税の自動予測</div>
+          <div class="grid-2">
+            <div class="field">
+              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+                <input id="withholdingEnabled" type="checkbox" style="width:18px;height:18px;" />
+                <span>源泉徴収を自動予測（10.21%）</span>
+              </label>
+              <select id="withholdingRatio" style="width:100%;padding:8px 10px;border-radius:9px;border:1px solid var(--border);background:var(--input-bg);color:var(--text);font-size:0.88rem;margin-top:4px;">
+                <option value="100">売上の100%が源泉対象</option>
+                <option value="50">売上の50%が源泉対象</option>
+                <option value="25">売上の25%が源泉対象</option>
+              </select>
+              <div class="help">前払い分の目安。申告時の還付/追加精算を表示</div>
+            </div>
+            <div class="field">
+              <label for="consumptionTaxMode">消費税の納税見込み（自動予測）</label>
+              <select id="consumptionTaxMode" style="width:100%;padding:8px 10px;border-radius:9px;border:1px solid var(--border);background:var(--input-bg);color:var(--text);font-size:0.88rem;">
+                <option value="exempt">免税事業者（0円）</option>
+                <option value="2wari">2割特例（税込売上の約1.8%）</option>
+                <option value="simplified5">簡易課税・第5種目安（約4.5%）</option>
+              </select>
+              <label style="display:flex;align-items:center;gap:6px;cursor:pointer;margin-top:6px;font-size:0.78rem;">
+                <input id="consumptionTaxInclusiveExpense" type="checkbox" style="width:16px;height:16px;" />
+                <span>税込経理として所得税の経費に含める</span>
+              </label>
+            </div>
           </div>
         </div>
       </div>
@@ -1433,6 +1467,7 @@
           <li><strong>回答の仕組み（仕様）</strong>：入力済みの売上・経費・住民税・国保・国民年金・控除などの数値をもとに、アプリ内で自動計算して回答します（外部サーバーへは送信されません）。</li>
           <li><strong>対応している主な質問</strong>：来年の住民税が上がる理由、国保が下がる条件、住民税を下げる対策、経費を増やすと得か損か、控除のチェックなど。それ以外の質問は現在の数値サマリーを表示します。</li>
           <li><strong>外部AIへの相談用コピー</strong>：「📋 入力値＋質問をAI用にコピー」を押すと、現在の入力値と質問文をまとめてクリップボードにコピーでき、そのままGemini等に貼り付けて詳しい相談ができます。</li>
+          <li><strong>源泉徴収・消費税の自動予測</strong>：「設定」から源泉徴収のON/OFF（対象割合）と消費税区分（免税・2割特例・簡易課税）を選ぶと、売上から納税・精算の目安を自動表示します。</li>
         </ul>
       </div>
 
@@ -1504,6 +1539,10 @@
         fixedHealthInsYear: 0,
         nationalPensionMonthly: 0,
         filingType: "blue65",
+        withholdingEnabled: false,
+        withholdingRatio: 100,
+        consumptionTaxMode: "exempt",
+        consumptionTaxInclusiveExpense: false,
         basicDeduction: 480000,
         idecoDeduction: 0,
         dependentDeduction: 0,
@@ -1593,6 +1632,28 @@
       const el = document.getElementById("deductionTotalDisplay");
       if (el) el.textContent = fmt(total);
       return total;
+    }
+
+    function calcConsumptionTaxEst(sales, mode) {
+      const s = Math.max(0, Number(sales) || 0);
+      const vatInSales = s * (0.10 / 1.10);
+      if (mode === "2wari") return vatInSales * 0.20;
+      if (mode === "simplified5") return vatInSales * 0.50;
+      return 0;
+    }
+
+    function calcWithholdingEst(sales, enabled, ratioPct) {
+      if (!enabled) return 0;
+      const s = Math.max(0, Number(sales) || 0);
+      const r = Math.max(0, Math.min(100, Number(ratioPct) || 0)) / 100;
+      return s * r * 0.1021;
+    }
+
+    function formatSettlement(incomeTax, withholding) {
+      const diff = incomeTax - withholding;
+      if (withholding <= 0) return `源泉 0 円`;
+      if (diff < 0) return `源泉 ${fmt(withholding)}（還付目安 +${fmt(Math.abs(diff))}）`;
+      return `源泉 ${fmt(withholding)}（追加目安 −${fmt(diff)}）`;
     }
 
     function calcIncomeTax(taxable) {
@@ -1714,6 +1775,10 @@
       document.getElementById("nextSalesGrowth").value = state.nextSalesGrowth;
       document.getElementById("nextExpenseRatio").value = state.nextExpenseRatio;
       document.getElementById("nextHealthRate").value = state.nextHealthRate;
+      document.getElementById("withholdingEnabled").checked = Boolean(state.withholdingEnabled);
+      document.getElementById("withholdingRatio").value = String(state.withholdingRatio || 100);
+      document.getElementById("consumptionTaxMode").value = state.consumptionTaxMode || "exempt";
+      document.getElementById("consumptionTaxInclusiveExpense").checked = Boolean(state.consumptionTaxInclusiveExpense);
     }
 
     function buildTable() {
@@ -1759,11 +1824,14 @@
       const health = Math.max(0, Number(state.fixedHealthInsYear) || 0);
       const pension = Math.max(0, Number(state.nationalPensionMonthly) || 0) * 12;
 
+      const consumptionTax = calcConsumptionTaxEst(sales, state.consumptionTaxMode);
+      const withholding = calcWithholdingEst(sales, state.withholdingEnabled, state.withholdingRatio);
+      const expenseForTax = expense + (state.consumptionTaxInclusiveExpense ? consumptionTax : 0);
       const socialInsuranceDeduction = health + pension;
-      const taxable = Math.max(0, sales - expense - state.deductionTotal - socialInsuranceDeduction);
+      const taxable = Math.max(0, sales - expenseForTax - state.deductionTotal - socialInsuranceDeduction);
       const incomeTax = calcIncomeTax(taxable);
-      const netCash = sales - expense - incomeTax - resident - health - pension;
-      return { totalSalesActual, totalExpenseActual, sales, expense, taxable, incomeTax, resident, health, pension, netCash };
+      const netCash = sales - expense - incomeTax - resident - health - pension - consumptionTax;
+      return { totalSalesActual, totalExpenseActual, sales, expense, taxable, incomeTax, resident, health, pension, consumptionTax, withholding, netCash };
     }
 
     function computeNext(addExpense) {
@@ -1778,10 +1846,13 @@
       const nextExpense = Math.max(0, curExpWithAdd * expRatio);
       const nextResident = calcResidentFromTaxable(curTaxableWithAdd);
       const nextHealth = calcHealthFromTaxable(curTaxableWithAdd, state.nextHealthRate);
+      const nextConsumptionTax = calcConsumptionTaxEst(nextSales, state.consumptionTaxMode);
+      const nextWithholding = calcWithholdingEst(nextSales, state.withholdingEnabled, state.withholdingRatio);
+      const nextExpenseForTax = nextExpense + (state.consumptionTaxInclusiveExpense ? nextConsumptionTax : 0);
       const nextSocialDeduction = nextHealth + cur.pension;
-      const nextTaxable = Math.max(0, nextSales - nextExpense - state.deductionTotal - nextSocialDeduction);
+      const nextTaxable = Math.max(0, nextSales - nextExpenseForTax - state.deductionTotal - nextSocialDeduction);
       const nextIncomeTax = calcIncomeTax(nextTaxable);
-      const nextNetCash = nextSales - nextExpense - nextIncomeTax - nextResident - nextHealth - cur.pension;
+      const nextNetCash = nextSales - nextExpense - nextIncomeTax - nextResident - nextHealth - cur.pension - nextConsumptionTax;
       return {
         sales: nextSales,
         expense: nextExpense,
@@ -1789,8 +1860,10 @@
         resident: nextResident,
         health: nextHealth,
         pension: cur.pension,
+        consumptionTax: nextConsumptionTax,
+        withholding: nextWithholding,
         netCash: nextNetCash,
-        taxTotal: nextIncomeTax + nextResident + nextHealth
+        taxTotal: nextIncomeTax + nextResident + nextHealth + nextConsumptionTax
       };
     }
 
@@ -1884,6 +1957,8 @@
       };
       setBar("cur", curBarData);
       document.getElementById("curBdTaxable").textContent = fmt(curTaxableSim);
+      document.getElementById("curBdConsumptionTax").textContent = fmt(cur.consumptionTax);
+      document.getElementById("curBdWithholding").textContent = formatSettlement(curIncomeTaxSim, cur.withholding);
       updateTaxBracketUI("cur", curTaxableSim);
 
       // 裏面：次年度
@@ -1920,6 +1995,8 @@
       setBar("next", nextSim);
       const nextTaxableSim = Math.max(0, nextSim.sales - nextSim.expense - state.deductionTotal - (nextSim.health + nextSim.pension));
       document.getElementById("nextBdTaxable").textContent = fmt(nextTaxableSim);
+      document.getElementById("nextBdConsumptionTax").textContent = fmt(nextSim.consumptionTax);
+      document.getElementById("nextBdWithholding").textContent = formatSettlement(nextSim.incomeTax, nextSim.withholding);
       updateTaxBracketUI("next", nextTaxableSim);
 
       // 実質割引率
@@ -2198,6 +2275,27 @@
         saveState();
         updateAll();
       });
+    });
+
+    document.getElementById("withholdingEnabled").addEventListener("change", e => {
+      state.withholdingEnabled = Boolean(e.target.checked);
+      saveState();
+      updateAll();
+    });
+    document.getElementById("withholdingRatio").addEventListener("change", e => {
+      state.withholdingRatio = Number(e.target.value) || 100;
+      saveState();
+      updateAll();
+    });
+    document.getElementById("consumptionTaxMode").addEventListener("change", e => {
+      state.consumptionTaxMode = e.target.value || "exempt";
+      saveState();
+      updateAll();
+    });
+    document.getElementById("consumptionTaxInclusiveExpense").addEventListener("change", e => {
+      state.consumptionTaxInclusiveExpense = Boolean(e.target.checked);
+      saveState();
+      updateAll();
     });
 
     document.getElementById("filingType").addEventListener("change", e => {
