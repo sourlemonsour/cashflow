@@ -830,6 +830,81 @@
     }
     th.num, td.num { text-align: right; }
 
+
+    .qa-btn-row {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 10px;
+    }
+    .qa-trigger-btn {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1.5px solid #2563eb;
+      background: #eff6ff;
+      color: #1e3a8a;
+      font-size: 0.9rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+    }
+    .qa-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .qa-chip {
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid #93c5fd;
+      background: #eff6ff;
+      color: #1e3a8a;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .qa-input-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .qa-input-row input[type="text"] {
+      flex: 1 1 auto;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+    .qa-answer-box {
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 0.85rem;
+      line-height: 1.65;
+      color: var(--text);
+      white-space: pre-wrap;
+      min-height: 88px;
+    }
+    .qa-copy-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+    .qa-copy-status {
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
     .disclaimer {
       font-size: 0.74rem;
       color: var(--muted);
@@ -1054,6 +1129,8 @@
         </div>
       </div>
     </div>
+
+    <button id="openQaBtn" type="button" class="qa-trigger-btn">💬 税金・国保のQ&amp;A（あなたの数値で回答）</button>
 
     <div class="disclaimer">
       ※概算シミュレーションです。入力データはブラウザ（localStorage）に自動保存されます。
@@ -1359,6 +1436,38 @@
 
       <div class="modal-actions">
         <button id="doneManualBtn" type="button" class="primary">とじる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- モーダル7：税金・国保 Q&A -->
+  <div id="qaModal" class="modal-backdrop">
+    <div class="modal" style="max-width: 560px;">
+      <div class="modal-header">
+        <h2>💬 税金・国保のQ&amp;A</h2>
+        <button id="closeQaBtn" type="button">✕</button>
+      </div>
+      <div style="font-size:0.8rem;color:var(--muted);margin-bottom:10px;">
+        下のボタンをタップするか、質問を入力してください。今の入力数値（売上・経費・住民税・国保など）をもとに回答します。
+      </div>
+      <div class="qa-chips" id="qaChips">
+        <button type="button" class="qa-chip" data-q="どうして来年住民税が上がるの？">どうして住民税が上がる？</button>
+        <button type="button" class="qa-chip" data-q="国保が下がる条件は？">国保が下がる条件は？</button>
+        <button type="button" class="qa-chip" data-q="住民税を下げるにはどうしたらいい？">住民税を下げる方法</button>
+        <button type="button" class="qa-chip" data-q="経費を増やすと得？損？">経費を増やすと得？</button>
+        <button type="button" class="qa-chip" data-q="今の控除で足りてないものは？">控除のチェック</button>
+      </div>
+      <div class="qa-input-row">
+        <input id="qaInput" type="text" placeholder="例：来年の国保が高くなる理由は？" />
+        <button id="qaAskBtn" type="button" class="primary">質問する</button>
+      </div>
+      <div id="qaAnswerBox" class="qa-answer-box">ここに回答が表示されます。上のボタンか入力欄から質問してみてください。</div>
+      <div class="qa-copy-row">
+        <span id="qaCopyStatus" class="qa-copy-status">※細かい制度判定は外部AIでも確認できます</span>
+        <button id="qaCopyBtn" type="button">📋 入力値＋質問をAI用にコピー</button>
+      </div>
+      <div class="modal-actions">
+        <button id="doneQaBtn" type="button" class="primary">とじる</button>
       </div>
     </div>
   </div>
@@ -2145,7 +2254,154 @@
         [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0]
       ];
       state.months.forEach((m, i) => { m.sales = sample[i][0]; m.expense = sample[i][1]; });
-      syncInputs();
+      // 税金・国保 Q&A ロジック（入力値連動＋外部AI用コピー）
+    const qaModal = document.getElementById("qaModal");
+    const qaInput = document.getElementById("qaInput");
+    const qaAnswerBox = document.getElementById("qaAnswerBox");
+    const qaCopyStatus = document.getElementById("qaCopyStatus");
+    let lastQaQuestion = "";
+
+    function generateQaAnswer(rawQ) {
+      const q = (rawQ || "").trim();
+      const cur = computeCurrent();
+      const next = computeNext(0);
+      const filledMonths = state.months.filter(m => m.sales > 0).length;
+      const resDiff = next.resident - cur.resident;
+      const healthDiff = next.health - cur.health;
+      const pensionYear = Math.max(0, Number(state.nationalPensionMonthly) || 0) * 12;
+
+      const missingDeductions = [];
+      if (state.filingType !== "blue65") missingDeductions.push("青色申告（65万円控除）");
+      if ((Number(state.idecoDeduction) || 0) === 0) missingDeductions.push("iDeCo・小規模企業共済");
+      if ((Number(state.otherDeduction) || 0) === 0) missingDeductions.push("生命保険料・医療費などの控除");
+
+      const partialWarn = (filledMonths > 0 && filledMonths < 12)
+        ? `\n・現在 ${filledMonths}ヶ月分 の入力から12ヶ月分に自動引き伸ばし計算しています。売上が高い月だけ入っていると税金が高めに出ます。`
+        : "";
+
+      if (cur.sales === 0) {
+        return "まだ売上が入力されていないため、一般的な目安をお答えします。\n\n" +
+          "まず「売上・経費の入力」で1ヶ月分だけでも入力するか、「設定」で今年の住民税・国保・国民年金を入れると、あなたの数値に合わせた詳しい理由を表示できます。";
+      }
+
+      if (/住民税.*(上|高|増)|なぜ.*住民税|どうして.*住民税/.test(q)) {
+        const diffText = resDiff > 0
+          ? `今年（${fmt(cur.resident)}）→ 来年見込み（${fmt(next.resident)}）で、約 ${fmt(resDiff)} 上がる見込みです。`
+          : `今年（${fmt(cur.resident)}）→ 来年見込み（${fmt(next.resident)}）で、大きく上がる見込みではありません（差 ${fmt(resDiff)}）。`;
+        return `【来年の住民税の動き】\n${diffText}\n\n` +
+          `■ 主な理由（あなたの数値）\n` +
+          `・今年の年間見込み所得：約 ${fmt(Math.max(0, cur.sales - cur.expense))}\n` +
+          `・控除合計（青色・基礎・iDeCo等＋国保・年金）：約 ${fmt(state.deductionTotal + cur.health + pensionYear)}\n` +
+          `・課税所得見込み：約 ${fmt(cur.taxable)}（住民税は約10%＋均等割5,000円）` +
+          partialWarn +
+          `\n\n※今年の住民税は「前年の所得」基準なので、今年の方が利益が大きい・前年より控除が減った場合に上がります。`;
+      }
+
+      if (/国保.*(下|安|減)|国保.*条件/.test(q)) {
+        const diffText = healthDiff < 0
+          ? `今の入力では、今年（${fmt(cur.health)}）→ 来年見込み（${fmt(next.health)}）で、約 ${fmt(Math.abs(healthDiff))} 下がる見込みです。`
+          : `今の入力では、今年（${fmt(cur.health)}）→ 来年見込み（${fmt(next.health)}）です（差 ${fmt(healthDiff)}）。`;
+        return `【国保が下がる条件】\n${diffText}\n\n` +
+          `■ 下がる主なパターン\n` +
+          `1. 前年より所得（売上−経費−青色申告控除）が下がる\n` +
+          `2. 自治体の軽減制度に該当する（所得が一定以下の場合）\n` +
+          `3. 上限額に近い・または年齢区分が変わる（介護分など）\n\n` +
+          `※重要：iDeCo・小規模企業共済・医療費控除などの「所得控除」は住民税・所得税は下げますが、原則として国保の計算には効きません（経費と青色申告特別控除は効きます）。`;
+      }
+
+      if (/住民税.*(下|安|減|節税)|どうしたらいい|対策/.test(q)) {
+        const missingText = missingDeductions.length > 0
+          ? `・${missingDeductions.join("\n・")}`
+          : "・主な控除はすでに入力されています。";
+        return `【住民税を下げるためのチェック】\n今の課税所得見込みは約 ${fmt(cur.taxable)}、来年の住民税見込みは約 ${fmt(next.resident)} です。\n\n` +
+          `■ まだ設定が0円／見直し余地のある項目\n${missingText}\n\n` +
+          `■ 現実的に効く対策\n` +
+          `1. 小規模企業共済・iDeCo（掛金の全額が所得控除）\n` +
+          `2. 仕事に必要な経費を漏れなく計上する\n` +
+          `3. 青色申告（65万円控除）の要件を満たす\n` +
+          `4. 国民年金・国保・生命保険・医療費控除を確定申告で忘れず入れる`;
+      }
+
+      if (/経費.*(得|損|増)|使うべき/.test(q)) {
+        const base = computeNext(0);
+        const probe = computeNext(100000);
+        const saved = cur.taxable > 0 ? Math.max(0, base.taxTotal - probe.taxTotal) : 0;
+        const netOut = Math.max(0, 100000 - saved);
+        return `【経費を増やすと得？損？】\n` +
+          `今の見込みで「10万円」の経費を追加すると…\n` +
+          `・減る税金・国保（翌年反映含む）：約 ${fmt(saved)}\n` +
+          `・実際に減る手元現金：約 ${fmt(netOut)}\n\n` +
+          `→ 節税だけを目的に不要なものを買うと現金が減って損です。PC・機材・ソフト・共済など「どうせ仕事に必要なもの」に使うのが正解です。`;
+      }
+
+      if (/控除|足りて/.test(q)) {
+        const missingText = missingDeductions.length > 0
+          ? missingDeductions.map(x => `・${x}`).join("\n")
+          : "・主要な控除はひと通り入力済みです。";
+        return `【現在の控除チェック】\n` +
+          `・設定の控除合計：${fmt(state.deductionTotal)}\n` +
+          `・国保＋国民年金（社会保険料控除・自動反映）：${fmt(cur.health + pensionYear)}\n\n` +
+          `■ まだ未入力／確認おすすめの項目\n${missingText}`;
+      }
+
+      return `【あなたの数値サマリー】\n` +
+        `・年間見込み売上：${fmt(cur.sales)} / 経費：${fmt(cur.expense)}\n` +
+        `・今年の住民税：${fmt(cur.resident)} → 来年見込み：${fmt(next.resident)}\n` +
+        `・今年の国保：${fmt(cur.health)} → 来年見込み：${fmt(next.health)}\n` +
+        `・課税所得見込み：${fmt(cur.taxable)}\n\n` +
+        `「どうして住民税が上がる？」「国保が下がる条件は？」「住民税を下げるには？」のように聞くと、より詳しくお答えできます。さらに細かい質問は下の「AI用にコピー」を使うと便利です。`;
+    }
+
+    function runQa(qText) {
+      const q = (qText || "").trim();
+      if (!q) return;
+      lastQaQuestion = q;
+      qaInput.value = q;
+      qaAnswerBox.textContent = generateQaAnswer(q);
+      qaCopyStatus.textContent = "※細かい制度判定は外部AIでも確認できます";
+    }
+
+    document.getElementById("openQaBtn").addEventListener("click", () => qaModal.classList.add("open"));
+    document.getElementById("closeQaBtn").addEventListener("click", () => qaModal.classList.remove("open"));
+    document.getElementById("doneQaBtn").addEventListener("click", () => qaModal.classList.remove("open"));
+    qaModal.addEventListener("click", e => {
+      if (e.target === qaModal) qaModal.classList.remove("open");
+    });
+
+    document.querySelectorAll("#qaChips .qa-chip").forEach(btn => {
+      btn.addEventListener("click", () => runQa(btn.dataset.q || btn.textContent));
+    });
+    document.getElementById("qaAskBtn").addEventListener("click", () => runQa(qaInput.value));
+    qaInput.addEventListener("keydown", e => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        runQa(qaInput.value);
+      }
+    });
+
+    document.getElementById("qaCopyBtn").addEventListener("click", async () => {
+      const cur = computeCurrent();
+      const next = computeNext(0);
+      const q = (qaInput.value || lastQaQuestion || "住民税・国保が高くなる理由と下げる方法を教えて").trim();
+      const prompt = [
+        "個人事業主の税金・国保について相談です。",
+        `・年間見込み売上：${Math.round(cur.sales).toLocaleString("ja-JP")}円`,
+        `・年間見込み経費：${Math.round(cur.expense).toLocaleString("ja-JP")}円`,
+        `・今年の住民税（前年所得分）：${Math.round(cur.resident).toLocaleString("ja-JP")}円 → 来年見込み：${Math.round(next.resident).toLocaleString("ja-JP")}円`,
+        `・今年の国保（前年所得分）：${Math.round(cur.health).toLocaleString("ja-JP")}円 → 来年見込み：${Math.round(next.health).toLocaleString("ja-JP")}円`,
+        `・国民年金（年額）：${Math.round(cur.pension).toLocaleString("ja-JP")}円`,
+        `・控除合計（青色・基礎・iDeCo等）：${Math.round(state.deductionTotal).toLocaleString("ja-JP")}円`,
+        `質問：${q}`
+      ].join("\n");
+      try {
+        await navigator.clipboard.writeText(prompt);
+        qaCopyStatus.textContent = "コピーしました！そのままGemini等に貼り付けできます。";
+      } catch {
+        qaCopyStatus.textContent = "コピーできませんでした。手動で選択してコピーしてください。";
+      }
+    });
+
+    syncInputs();
       buildTable();
       saveState();
       updateAll();
