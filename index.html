@@ -1123,7 +1123,7 @@
           <div class="field">
             <label>控除の合計（自動計算）</label>
             <div id="deductionTotalDisplay" style="padding:9px 10px;border-radius:9px;border:1px solid var(--border);background:#eff6ff;color:#1e3a8a;font-weight:800;text-align:right;font-size:0.95rem;">1,130,000 円</div>
-            <div class="help">上の各項目の合計を税金計算に使用します</div>
+            <div class="help">※この合計に加え、国保・国民年金の年額（社会保険料控除）も税金計算で自動控除します</div>
           </div>
           <div class="field">
             <label for="expectedMonthlySales">未入力月の売上見込み（円/月）</label>
@@ -1638,7 +1638,8 @@
       const health = Math.max(0, Number(state.fixedHealthInsYear) || 0);
       const pension = Math.max(0, Number(state.nationalPensionMonthly) || 0) * 12;
 
-      const taxable = Math.max(0, sales - expense - state.deductionTotal);
+      const socialInsuranceDeduction = health + pension;
+      const taxable = Math.max(0, sales - expense - state.deductionTotal - socialInsuranceDeduction);
       const incomeTax = calcIncomeTax(taxable);
       const netCash = sales - expense - incomeTax - resident - health - pension;
       return { totalSalesActual, totalExpenseActual, sales, expense, taxable, incomeTax, resident, health, pension, netCash };
@@ -1647,7 +1648,8 @@
     function computeNext(addExpense) {
       const cur = computeCurrent();
       const curExpWithAdd = cur.expense + addExpense;
-      const curTaxableWithAdd = Math.max(0, cur.sales - curExpWithAdd - state.deductionTotal);
+      const curSocialDeduction = cur.health + cur.pension;
+      const curTaxableWithAdd = Math.max(0, cur.sales - curExpWithAdd - state.deductionTotal - curSocialDeduction);
 
       const growth = (Number(state.nextSalesGrowth) || 0) / 100;
       const expRatio = Math.max(0, Number(state.nextExpenseRatio) || 0) / 100;
@@ -1655,7 +1657,8 @@
       const nextExpense = Math.max(0, curExpWithAdd * expRatio);
       const nextResident = calcResidentFromTaxable(curTaxableWithAdd);
       const nextHealth = calcHealthFromTaxable(curTaxableWithAdd, state.nextHealthRate);
-      const nextTaxable = Math.max(0, nextSales - nextExpense - state.deductionTotal);
+      const nextSocialDeduction = nextHealth + cur.pension;
+      const nextTaxable = Math.max(0, nextSales - nextExpense - state.deductionTotal - nextSocialDeduction);
       const nextIncomeTax = calcIncomeTax(nextTaxable);
       const nextNetCash = nextSales - nextExpense - nextIncomeTax - nextResident - nextHealth - cur.pension;
       return {
@@ -1728,7 +1731,7 @@
       }
       document.getElementById("curBdTax").textContent = fmt(cur.incomeTax + cur.resident + cur.health + cur.pension);
       const curExpSim = cur.expense + curSimAddExpense;
-      const curTaxableSim = Math.max(0, cur.sales - curExpSim - state.deductionTotal);
+      const curTaxableSim = Math.max(0, cur.sales - curExpSim - state.deductionTotal - (cur.health + cur.pension));
       const curIncomeTaxSim = calcIncomeTax(curTaxableSim);
       const curNetCashSim = cur.sales - curExpSim - curIncomeTaxSim - cur.resident - cur.health - cur.pension;
       const curTaxSaved = Math.max(0, cur.incomeTax - curIncomeTaxSim);
@@ -1793,7 +1796,7 @@
       }
       document.getElementById("nextBdTax").textContent = fmt(nextSim.incomeTax + nextSim.resident + nextSim.health + nextSim.pension);
       setBar("next", nextSim);
-      const nextTaxableSim = Math.max(0, nextSim.sales - nextSim.expense - state.deductionTotal);
+      const nextTaxableSim = Math.max(0, nextSim.sales - nextSim.expense - state.deductionTotal - (nextSim.health + nextSim.pension));
       updateTaxBracketUI("next", nextTaxableSim);
 
       // 実質割引率
