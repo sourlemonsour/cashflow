@@ -807,7 +807,7 @@
             </div>
             <div class="legend-grid">
               <div class="legend-item"><span class="dot" style="background:var(--bar-cash)"></span><div><div class="sim-label">今年の手残り</div><strong id="curLegCash">0 円</strong></div></div>
-              <div class="legend-item"><span class="dot" style="background:var(--bar-expense)"></span><div><div class="sim-label">累計経費</div><strong id="curLegExpense">0 円</strong></div></div>
+              <div class="legend-item"><span class="dot" style="background:var(--bar-expense)"></span><div><div class="sim-label">見込み経費</div><strong id="curLegExpense">0 円</strong></div></div>
               <div class="legend-item"><span class="dot" style="background:var(--bar-income-tax)"></span><div><div class="sim-label">所得税見込み</div><strong id="curLegIncomeTax">0 円</strong></div></div>
               <div class="legend-item"><span class="dot" style="background:var(--bar-resident)"></span><div><div class="sim-label">住民税(今年払う)</div><strong id="curLegResident">0 円</strong></div></div>
               <div class="legend-item"><span class="dot" style="background:var(--bar-health)"></span><div><div class="sim-label">国保(今年払う)</div><strong id="curLegHealth">0 円</strong></div></div>
@@ -1423,21 +1423,25 @@
 
     function computeCurrent() {
       const filled = state.months.filter(m => m.sales > 0);
+      const filledExp = state.months.filter(m => m.expense > 0);
       const totalSalesActual = state.months.reduce((s, m) => s + m.sales, 0);
       const totalExpenseActual = state.months.reduce((s, m) => s + m.expense, 0);
       const emptyCount = 12 - filled.length;
+      const emptyExpCount = 12 - filledExp.length;
       const avgSales = filled.length > 0 ? totalSalesActual / filled.length : 0;
+      const avgExpense = filledExp.length > 0 ? totalExpenseActual / filledExp.length : 0;
       const estMonth = state.expectedMonthlySales > 0 ? state.expectedMonthlySales : avgSales;
       const sales = totalSalesActual + estMonth * emptyCount;
+      const expense = totalExpenseActual + avgExpense * emptyExpCount;
 
       const resident = Math.max(0, Number(state.fixedResidentTaxYear) || 0);
       const health = Math.max(0, Number(state.fixedHealthInsYear) || 0);
       const pension = Math.max(0, Number(state.nationalPensionMonthly) || 0) * 12;
 
-      const taxable = Math.max(0, sales - totalExpenseActual - state.deductionTotal);
+      const taxable = Math.max(0, sales - expense - state.deductionTotal);
       const incomeTax = calcIncomeTax(taxable);
-      const netCash = sales - totalExpenseActual - incomeTax - resident - health - pension;
-      return { totalSalesActual, sales, expense: totalExpenseActual, taxable, incomeTax, resident, health, pension, netCash };
+      const netCash = sales - expense - incomeTax - resident - health - pension;
+      return { totalSalesActual, totalExpenseActual, sales, expense, taxable, incomeTax, resident, health, pension, netCash };
     }
 
     function computeNext(addExpense) {
