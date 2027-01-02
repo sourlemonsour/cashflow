@@ -1118,14 +1118,14 @@
               <button type="button" class="hero-advice-btn" data-open-advice>🧭 アドバイス</button>
             </div>
             <div class="sim-buttons" id="simButtons">
+              <button type="button" class="sim-btn" data-add="-100000">−10万円</button>
               <button type="button" class="sim-btn active" data-add="0">＋0円</button>
-              <button type="button" class="sim-btn" data-add="50000">＋5万円</button>
               <button type="button" class="sim-btn" data-add="100000">＋10万円</button>
               <button type="button" class="sim-btn" data-add="300000">＋30万円</button>
             </div>
             <div class="sim-custom-row">
               <label for="simCustomInput">自由入力：</label>
-              <input id="simCustomInput" type="number" min="0" step="1000" placeholder="0" value="0" />
+              <input id="simCustomInput" type="number" step="1000" placeholder="0" value="0" />
               <span>円</span>
             </div>
             <div class="sim-result">
@@ -1875,7 +1875,7 @@
 
     function computeNext(addExpense) {
       const cur = computeCurrent();
-      const curExpWithAdd = cur.expense + addExpense;
+      const curExpWithAdd = Math.max(0, cur.expense + addExpense);
       const curSocialDeduction = cur.health + cur.pension;
       const curTaxableWithAdd = Math.max(0, cur.sales - curExpWithAdd - state.deductionTotal - curSocialDeduction);
 
@@ -2047,7 +2047,7 @@
       // 裏面：次年度
       const nextBase = computeNext(0);
       const nextSim = computeNext(simAddExpense);
-      const nextSaved = Math.max(0, nextBase.taxTotal - nextSim.taxTotal);
+      const nextSaved = nextBase.taxTotal - nextSim.taxTotal;
       const nextDiff = nextSim.netCash - nextBase.netCash;
 
       const nextHeroEl = document.getElementById("nextHeroCash");
@@ -2088,7 +2088,7 @@
       const discountPct = cur.taxable > 0 ? Math.min(60, Math.round((probeSaved / 100000) * 100)) : 0;
       const probeNetCost = Math.max(0, 100000 - probeSaved);
 
-      document.getElementById("simTaxSaved").textContent = simAddExpense === 0 ? "0 円" : `−${fmt(nextSaved)}`;
+      document.getElementById("simTaxSaved").textContent = nextSaved === 0 ? "0 円" : (nextSaved > 0 ? `−${fmt(nextSaved)}` : `+${fmt(Math.abs(nextSaved))}`);
       document.getElementById("simCashDiff").textContent = nextDiff === 0 ? "0 円" : (nextDiff > 0 ? `+${fmt(nextDiff)}` : `−${fmt(Math.abs(nextDiff))}`);
       const nextSimAfterEl = document.getElementById("simAfterCash");
       nextSimAfterEl.textContent = fmt(nextSim.netCash);
@@ -2427,7 +2427,7 @@
     const simCustomInput = document.getElementById("simCustomInput");
     bindZeroClear(simCustomInput);
     simCustomInput.addEventListener("input", e => {
-      const val = e.target.value === "" ? 0 : Math.max(0, Number(e.target.value) || 0);
+      const val = e.target.value === "" ? 0 : (Number(e.target.value) || 0);
       simAddExpense = val;
       document.querySelectorAll("#simButtons .sim-btn").forEach(b => {
         b.classList.toggle("active", Number(b.dataset.add) === val);
