@@ -1578,6 +1578,7 @@
     function defaultState() {
       return {
         targetYear: new Date().getFullYear(),
+        backupSeqByYear: {},
         isFlipped: false,
         fixedResidentTaxYear: 0,
         fixedHealthInsYear: 0,
@@ -1635,9 +1636,14 @@
     function downloadJsonBackup() {
       const now = new Date();
       const y = state.targetYear || now.getFullYear();
-      const m = String(now.getMonth() + 1).padStart(2, "0");
-      const d = String(now.getDate()).padStart(2, "0");
-      const filename = `cashflow-backup-${y}${m}${d}.json`;
+      if (!state.backupSeqByYear || typeof state.backupSeqByYear !== "object") {
+        state.backupSeqByYear = {};
+      }
+      const nextSeq = (Number(state.backupSeqByYear[y]) || 0) + 1;
+      state.backupSeqByYear[y] = nextSeq;
+      saveState();
+      const seqStr = String(nextSeq).padStart(2, "0");
+      const filename = `cashflow-backup-${y}-${seqStr}.json`;
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -2506,9 +2512,37 @@
         const profit = (Number(item.sales) || 0) - (Number(item.expense) || 0);
         lines.push([`${y}年`, `${item.month}月`, item.sales || 0, item.expense || 0, profit].join(","));
       });
+      const next = computeNext(0);
+      const curWithholdingNet = cur.withholding > 0
+        ? Math.round(cur.withholding - Math.max(0, cur.withholding - cur.incomeTax))
+        : 0;
+      const nextWithholdingNet = next.withholding > 0
+        ? Math.round(next.withholding - Math.max(0, next.withholding - next.incomeTax))
+        : 0;
+
+      lines.push(["", "", "", "", ""].join(","));
+      lines.push([`${y}年`, "【今年・資金の行き先（現金ベース）】", "", "", ""].join(","));
       lines.push([`${y}年`, "年間見込み売上", Math.round(cur.sales), "", ""].join(","));
-      lines.push([`${y}年`, "年間見込み経費", Math.round(cur.expense), "", ""].join(","));
-      lines.push([`${y}年`, "今年の手残り見込み", Math.round(cur.netCash), "", ""].join(","));
+      lines.push([`${y}年`, "今年の手残り", Math.round(cur.netCash), "", ""].join(","));
+      lines.push([`${y}年`, "見込み経費", Math.round(cur.expense), "", ""].join(","));
+      lines.push([`${y}年`, "所得税見込み", Math.round(cur.incomeTax), "", ""].join(","));
+      lines.push([`${y}年`, "住民税(今年払う)", Math.round(cur.resident), "", ""].join(","));
+      lines.push([`${y}年`, "国保(今年払う)", Math.round(cur.health), "", ""].join(","));
+      lines.push([`${y}年`, "国民年金", Math.round(cur.pension), "", ""].join(","));
+      lines.push([`${y}年`, "源泉差引支払額", curWithholdingNet, "", ""].join(","));
+      lines.push([`${y}年`, "消費税(支払見込み)", Math.round(cur.consumptionTax), "", ""].join(","));
+
+      lines.push(["", "", "", "", ""].join(","));
+      lines.push([`${y + 1}年`, "【来年・資金の行き先（翌年反映ベース）】", "", "", ""].join(","));
+      lines.push([`${y + 1}年`, "年間見込み売上", Math.round(next.sales), "", ""].join(","));
+      lines.push([`${y + 1}年`, "来年の手残り", Math.round(next.netCash), "", ""].join(","));
+      lines.push([`${y + 1}年`, "想定経費", Math.round(next.expense), "", ""].join(","));
+      lines.push([`${y + 1}年`, "所得税見込み", Math.round(next.incomeTax), "", ""].join(","));
+      lines.push([`${y + 1}年`, "住民税(今年所得分)", Math.round(next.resident), "", ""].join(","));
+      lines.push([`${y + 1}年`, "国保(今年所得分)", Math.round(next.health), "", ""].join(","));
+      lines.push([`${y + 1}年`, "国民年金", Math.round(next.pension), "", ""].join(","));
+      lines.push([`${y + 1}年`, "源泉差引支払額", nextWithholdingNet, "", ""].join(","));
+      lines.push([`${y + 1}年`, "消費税(支払見込み)", Math.round(next.consumptionTax), "", ""].join(","));
       const bom = "﻿";
       const blob = new Blob([bom + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
