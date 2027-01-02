@@ -1171,6 +1171,11 @@
       <div id="tabFixed" class="tab-pane active">
         <div class="grid-2">
           <div class="field">
+            <label for="targetYear">対象年（書き出し・保存用）</label>
+            <input id="targetYear" type="number" min="2000" max="2100" step="1" placeholder="2026" />
+            <div class="help">CSVの「年」列や保存ファイル名に使われます</div>
+          </div>
+          <div class="field">
             <label for="fixedResidentTaxYear">今年払う住民税（年額・前年ベース）</label>
             <input id="fixedResidentTaxYear" type="number" min="0" step="1000" placeholder="0" value="0" />
             <div class="help">通知書の年額をそのまま入力（今年モード用）</div>
@@ -1572,6 +1577,7 @@
 
     function defaultState() {
       return {
+        targetYear: new Date().getFullYear(),
         isFlipped: false,
         fixedResidentTaxYear: 0,
         fixedHealthInsYear: 0,
@@ -1628,7 +1634,7 @@
 
     function downloadJsonBackup() {
       const now = new Date();
-      const y = now.getFullYear();
+      const y = state.targetYear || now.getFullYear();
       const m = String(now.getMonth() + 1).padStart(2, "0");
       const d = String(now.getDate()).padStart(2, "0");
       const filename = `cashflow-backup-${y}${m}${d}.json`;
@@ -1801,6 +1807,7 @@
     }
 
     function syncInputs() {
+      document.getElementById("targetYear").value = state.targetYear || new Date().getFullYear();
       document.getElementById("fixedResidentTaxYear").value = state.fixedResidentTaxYear;
       document.getElementById("fixedHealthInsYear").value = state.fixedHealthInsYear;
       document.getElementById("nationalPensionMonthly").value = state.nationalPensionMonthly;
@@ -2391,6 +2398,14 @@
       updateAll();
     });
 
+    document.getElementById("targetYear").addEventListener("input", e => {
+      const val = Number(e.target.value);
+      if (val >= 2000 && val <= 2100) {
+        state.targetYear = Math.floor(val);
+        saveState();
+      }
+    });
+
     document.getElementById("filingType").addEventListener("change", e => {
       state.filingType = e.target.value;
       recalcDeductionTotal();
@@ -2480,7 +2495,7 @@
     document.getElementById("exportCsvBtn").addEventListener("click", () => {
       const cur = computeCurrent();
       const now = new Date();
-      const y = now.getFullYear();
+      const y = state.targetYear || now.getFullYear();
       const m = String(now.getMonth() + 1).padStart(2, "0");
       const d = String(now.getDate()).padStart(2, "0");
       const filename = `cashflow-${y}${m}${d}.csv`;
